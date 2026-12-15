@@ -11,6 +11,7 @@ function findJSZip() {
 
 const suites = [
   'wiring.test.js',
+  'gate18.test.js',
   'mod-core.test.js',
   'mod-store.test.js',
   'mod-ui.smoke.js',
