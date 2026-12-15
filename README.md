@@ -84,6 +84,15 @@ JSZIP_PATH=<đường dẫn thư mục jszip> node tests/mod-ui.smoke.js
 - Bấm **3DM** → tab **Mod** nạp package body/bikini, tab **Gốc** nạp dump full (có Face/Head).
 - Tool tự ghép: **Face từ Gốc**, **Body từ Mod**, Hair ưu tiên Mod.
 - **Áp vào PMX đang mở**: body 3DM đè lên model PMX gốc (ẩn body cũ). Face + xương + VMD vẫn chạy từ PMX.
-- Hỗ trợ HSR Position/Blend/Texcoord.buf và classic VB/FMT; DDS DXT1/DXT5.
+- Hỗ trợ HSR Position/Blend/Texcoord.buf + IB; DDS DXT1/DXT5 và BC7 khi bộ giải mã tải được. File VB/FMT classic hiện được nhận diện và báo rõ nhưng chưa có parser dựng mesh riêng.
 - Xuất GLB được. Body overlay chưa skin theo xương (bản tiếp theo sẽ cải thiện).
 
+
+
+## v58 – ổn định bộ đọc 3DMigoto
+- Chia nhỏ xử lý vertex và index để giảm thời gian khóa luồng giao diện trên Android.
+- Giới hạn kích thước giải nén và số vertex theo thiết bị để tránh cạn RAM.
+- Chặn thao tác nạp/dựng trùng đồng thời.
+- Giải phóng geometry/material cũ khi dựng lại để giảm rò rỉ GPU.
+- Giảm antialias và pixel ratio trên điện thoại để hạ tải GPU.
+- Ghi rõ khi package chỉ có VB/FMT classic vì parser hiện chỉ dựng HSR BUF/IB.

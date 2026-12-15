@@ -10,6 +10,7 @@
   let loopFn = null, tog = { tits: 0, ass: 0 }, applied = false, texCache = new WeakMap();
   let activeTab = 'mod'; // which list is being filled by file picker (mod | base)
   let charInfo = null, iniMenu = [], iniKeyState = {};
+  let ingestBusy = false, buildBusy = false;
 
   // Tên nhân vật phổ biến Genshin + HSR (nhận diện từ tên file / .ini)
   const CHAR_DB = [
@@ -419,8 +420,9 @@
     scene.background = new THREE.Color(0x0b0f18);
     camera = new THREE.PerspectiveCamera(45, 1, 0.01, 5000);
     camera.position.set(1.5, 1.2, 2.2);
-    renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    const mobileGL = (typeof matchMedia === 'function' && matchMedia('(max-width: 800px)').matches) || /Android|iPhone|iPad/i.test(navigator.userAgent || '');
+    renderer = new THREE.WebGLRenderer({ antialias: !mobileGL, powerPreference: 'low-power' });
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, mobileGL ? 1.25 : 1.75));
     view.append(renderer.domElement);
     const dl = new THREE.DirectionalLight(0xffffff, 1.35); dl.position.set(2, 4, 3); scene.add(dl);
     const dl2 = new THREE.DirectionalLight(0xfff0e8, 0.45); dl2.position.set(-2, 1, -2); scene.add(dl2);
@@ -455,6 +457,12 @@
   async function ingest(fileList) {
     const arr = Array.from(fileList || []);
     if (!arr.length) return;
+    if (ingestBusy) { log('Đang nạp gói trước đó — vui lòng chờ hoàn tất.'); return; }
+    ingestBusy = true;
+    try { await ingestFiles(arr); } finally { ingestBusy = false; }
+  }
+
+  async function ingestFiles(arr) {
     log('Nạp vào ' + (activeTab === 'mod' ? 'Mod' : 'Gốc') + ': ' + arr.length + ' mục…');
     const out = [];
     for (const f of arr) {
@@ -463,6 +471,10 @@
           log('Đang giải nén ' + f.name + '…');
           const zip = (window.VNArchive && /\.(rar|7z)$/i.test(f.name)) ? await window.VNArchive.load(f) : await JSZip.loadAsync(f);
           const names = Object.keys(zip.files).filter(n => !zip.files[n].dir);
+          const mobileDevice = /Android|iPhone|iPad/i.test(navigator.userAgent || '');
+          const maxArchiveBytes = mobileDevice ? 700 * 1024 * 1024 : 2 * 1024 * 1024 * 1024;
+          const estimatedBytes = names.reduce((sum, n) => sum + ((zip.files[n] && zip.files[n]._data && zip.files[n]._data.uncompressedSize) || 0), 0);
+          if (estimatedBytes > maxArchiveBytes) throw new Error('Gói giải nén quá lớn (' + (estimatedBytes / 1048576).toFixed(0) + ' MB). Giới hạn an toàn thiết bị: ' + (maxArchiveBytes / 1048576).toFixed(0) + ' MB.');
           // Giữ TẤT CẢ biến thể body-size (FireflyModf0001..0004); chọn lúc dựng bằng nút Ngực/Mông
           const variantFolders = new Set();
           for (const name of names) {
@@ -485,6 +497,7 @@
             file._zipPath = name;
             file._variant = variantFolders.has(parent) ? parent : '';
             out.push(file);
+            if (out.length % 24 === 0) await new Promise(resolve => setTimeout(resolve, 0));
           }
           log('ZIP → ' + out.length + ' file');
         } catch (e) { log('Lỗi giải nén ' + f.name + ': ' + (e && e.message || e)); }
@@ -492,7 +505,12 @@
     }
     if (!out.length) { log('Không có file hợp lệ để nạp.'); return; }
     // Tự nhận Mod/Gốc theo nội dung: chỉ có Face/Head → Gốc; chỉ có Body/Hair → Mod
-    const kinds = new Set(groupHSR(out).map(x => x.part));
+    const hsrGroups = groupHSR(out);
+    const classicFiles = out.filter(f => /\.(vb|fmt)$/i.test(f.name));
+    if (!hsrGroups.length && classicFiles.length) {
+      log('Phát hiện VB/FMT classic (' + classicFiles.length + ' file), nhưng bộ dựng hiện tại chỉ giải mã HSR Position/Blend/Texcoord.buf + IB. Gói classic cần parser FMT/VB riêng.');
+    }
+    const kinds = new Set(hsrGroups.map(x => x.part));
     let target = activeTab;
     if (kinds.has('face') && !kinds.has('body')) target = 'base';
     else if (kinds.has('body') && !kinds.has('face')) target = 'mod';
@@ -502,7 +520,7 @@
     updateCounts();
     log('Đã nạp ' + out.length + ' file vào ' + (target === 'mod' ? 'Mod' : 'Gốc'));
     await analyzePackage([...filesMod, ...filesBase]);
-    saveStore();
+    await saveStore();
     await build({ keepLog: true });
   }
 
@@ -794,29 +812,41 @@
   }
 
   // Detect IB format (R16_UINT vs R32_UINT) and drop degenerate triangles.
-  function readIndices(ibuf, vcount, name) {
+  async function readIndices(ibuf, vcount, name) {
     const len = ibuf.byteLength;
-    const scan = (arr) => { let m = 0; for (let i = 0; i < arr.length; i++) if (arr[i] > m) m = arr[i]; return m; };
+    const scan = async (arr) => {
+      let m = 0;
+      for (let i = 0; i < arr.length; i += 60000) {
+        const end = Math.min(arr.length, i + 60000);
+        for (let j = i; j < end; j++) if (arr[j] > m) m = arr[j];
+        if (end < arr.length) await new Promise(resolve => setTimeout(resolve, 0));
+      }
+      return m;
+    };
     const copy = len - (len % 4);
     const a32 = (len >= 12 && len % 4 === 0) ? new Uint32Array(ibuf.slice(0, copy)) : null;
     const a16 = (len % 2 === 0) ? new Uint16Array(ibuf.slice(0, len)) : null;
-    const ok32 = a32 && a32.length % 3 === 0 && scan(a32) < vcount;
-    const ok16 = a16 && a16.length % 3 === 0 && scan(a16) < vcount;
+    const max32 = a32 && a32.length % 3 === 0 ? await scan(a32) : Infinity;
+    const max16 = a16 && a16.length % 3 === 0 ? await scan(a16) : Infinity;
+    const ok32 = !!a32 && a32.length % 3 === 0 && max32 < vcount;
+    const ok16 = !!a16 && a16.length % 3 === 0 && max16 < vcount;
     let arr = null, fmt = '';
     if (ok32 && ok16) {
-      // ambiguous: real R32 data read as R16 has every odd entry == 0
       let oddZero = true;
-      for (let i = 1; i < a16.length; i += 2) if (a16[i] !== 0) { oddZero = false; break; }
+      for (let i = 1; i < a16.length; i += 2) {
+        if (a16[i] !== 0) { oddZero = false; break; }
+        if (i % 60000 === 1) await new Promise(resolve => setTimeout(resolve, 0));
+      }
       if (oddZero) { arr = a32; fmt = 'R32'; } else { arr = a16; fmt = 'R16'; }
     } else if (ok32) { arr = a32; fmt = 'R32'; }
     else if (ok16) { arr = a16; fmt = 'R16'; }
     else { log('IB ' + name + ' lệch (vcount=' + vcount + ') → bỏ'); return null; }
-    // remove degenerate triangles
     const out = new Uint32Array(arr.length); let k = 0, bad = 0;
     for (let i = 0; i + 2 < arr.length; i += 3) {
       const x = arr[i], y = arr[i + 1], z = arr[i + 2];
       if (x === y || y === z || x === z) { bad++; continue; }
       out[k++] = x; out[k++] = y; out[k++] = z;
+      if (i && i % 60000 === 0) await new Promise(resolve => setTimeout(resolve, 0));
     }
     log('IB ' + name + ' ' + fmt + ' · ' + (k / 3) + ' tri' + (bad ? ' (bỏ ' + bad + ' tam giác suy biến)' : ''));
     return out.subarray(0, k);
@@ -825,14 +855,28 @@
   async function buildGroup(g, texFiles, tag) {
     const posBuf = await g.pos.arrayBuffer();
     const posStride = 40;
-    const vcount = Math.floor(posBuf.byteLength / posStride);
-    if (vcount < 3 || vcount > 5e6) { log('Bỏ ' + g.key + ' vcount=' + vcount); return []; }
+    if (posBuf.byteLength < posStride || posBuf.byteLength % posStride !== 0) {
+      log('Position.buf sai kích thước/stride 40: ' + g.key + ' (' + posBuf.byteLength + ' byte)'); return [];
+    }
+    const vcount = posBuf.byteLength / posStride;
+    const mobile = (typeof matchMedia === 'function' && matchMedia('(max-width: 800px)').matches) || /Android|iPhone|iPad/i.test(navigator.userAgent || '');
+    const maxVerts = mobile ? 1800000 : 4500000;
+    if (vcount < 3 || vcount > maxVerts) { log('Bỏ ' + g.key + ': ' + vcount.toLocaleString() + ' vertex vượt giới hạn an toàn ' + maxVerts.toLocaleString()); return []; }
     const pos = new Float32Array(vcount * 3), nrm = new Float32Array(vcount * 3);
     const pdv = new DataView(posBuf);
-    for (let i = 0; i < vcount; i++) {
-      const o = i * posStride;
-      pos[i * 3] = pdv.getFloat32(o, true); pos[i * 3 + 1] = pdv.getFloat32(o + 4, true); pos[i * 3 + 2] = pdv.getFloat32(o + 8, true);
-      nrm[i * 3] = pdv.getFloat32(o + 12, true); nrm[i * 3 + 1] = pdv.getFloat32(o + 16, true); nrm[i * 3 + 2] = pdv.getFloat32(o + 20, true);
+    // Chia nhỏ vòng lặp để trình duyệt có thời gian xử lý thao tác chạm và cập nhật giao diện.
+    const chunk = mobile ? 18000 : 60000;
+    for (let start = 0; start < vcount; start += chunk) {
+      const end = Math.min(vcount, start + chunk);
+      for (let i = start; i < end; i++) {
+        const o = i * posStride, j = i * 3;
+        const x = pdv.getFloat32(o, true), y = pdv.getFloat32(o + 4, true), z = pdv.getFloat32(o + 8, true);
+        const nx = pdv.getFloat32(o + 12, true), ny = pdv.getFloat32(o + 16, true), nz = pdv.getFloat32(o + 20, true);
+        if (!Number.isFinite(x + y + z + nx + ny + nz)) { log('Dữ liệu vertex không hợp lệ: ' + g.key); return []; }
+        pos[j] = x; pos[j + 1] = y; pos[j + 2] = z;
+        nrm[j] = nx; nrm[j + 1] = ny; nrm[j + 2] = nz;
+      }
+      if (end < vcount) await new Promise(resolve => setTimeout(resolve, 0));
     }
     let uvs = null;
     if (g.tex) {
@@ -855,7 +899,7 @@
     const meshes = [];
     for (const ibFile of g.ibs) {
       const ibuf = await ibFile.arrayBuffer();
-      const indices = readIndices(ibuf, vcount, ibFile.name);
+      const indices = await readIndices(ibuf, vcount, ibFile.name);
       if (!indices) continue;
       const ic = indices.length;
       const geo = new THREE.BufferGeometry();
@@ -944,11 +988,23 @@
 
   async function build(opts) {
     opts = opts || {};
+    if (buildBusy) { log('Đang dựng model — bỏ qua yêu cầu trùng.'); return; }
+    buildBusy = true;
     try {
       if (!filesMod.length && !filesBase.length) throw new Error('Chưa nạp file nào.');
       if (!opts.keepLog) $('#mg-log').textContent = '';
       log('Bắt đầu ghép…');
-      if (modelRoot) scene.remove(modelRoot);
+      if (modelRoot) {
+        scene.remove(modelRoot);
+        modelRoot.traverse(o => {
+          if (o.geometry && o.geometry.dispose) o.geometry.dispose();
+          if (o.material) {
+            const mats = Array.isArray(o.material) ? o.material : [o.material];
+            mats.forEach(m => { if (m.dispose) m.dispose(); });
+          }
+        });
+        modelRoot = null;
+      }
       modelRoot = new THREE.Group();
 
       const vm = selectVariant(groupHSR(filesMod));
@@ -1040,9 +1096,9 @@
       $('#mg-apply').disabled = false;
       log('Hoàn tất ghép.');
     } catch (e) {
-      $('#mg-stats').textContent = 'Lỗi: ' + e.message;
-      log('LỖI: ' + e.message);
-    }
+      $('#mg-stats').textContent = 'Lỗi: ' + (e && e.message || e);
+      log('LỖI: ' + (e && e.message || e));
+    } finally { buildBusy = false; }
   }
 
   function resetCamera() {
