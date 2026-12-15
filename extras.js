@@ -452,8 +452,9 @@
     const row = h('div', 'awr');
     awGo = btn('Hiện nội dung 18+', () => {
       if (!awCb.checked) return;
-      if (typeof setAdult === 'function') setAdult(true);
-      closeAdultWarn();
+      if (typeof setAdult === 'function') {
+        Promise.resolve(setAdult(true)).then(ok => { if (ok) closeAdultWarn(); });
+      } else closeAdultWarn();
     }, 'pri');
     awGo.disabled = true;
     row.append(awGo, btn('Giữ ẩn', closeAdultWarn));

@@ -56,10 +56,15 @@ JSZIP_PATH=<đường dẫn thư mục jszip> node tests/mod-ui.smoke.js
 ## Màn hình chào
 - Khi chưa có model, hiện thẻ chào với các nút Mở file, Quản lý Mod, Hướng dẫn. Có số gói trong thư viện nếu có. Tự ẩn khi đã nạp model.
 
-## Cảnh báo 18+
-- Không còn cổng chặn khi mở app. App mở ở chế độ an toàn.
-- Khi nạp model có mục khớp bộ lọc nội dung, app hiện cảnh báo cho model đó. Muốn xem mục ẩn, phải tick xác nhận đủ 18 tuổi rồi bấm Hiện nội dung 18+. Bấm Giữ ẩn thì mục vẫn ẩn.
-- Nút 18+ trên thanh công cụ vẫn bật/tắt được.
+## Cảnh báo 18+ và khóa mở
+- App mở ở chế độ an toàn. Muốn hiện nội dung 18+ (nút 18+ hoặc nút "Hiện nội dung 18+" ở cảnh báo model), phải tick đủ 18 tuổi và nhập **khóa số**. Không có khóa thì mọi mục 18+ vẫn ẩn.
+- Khóa mở chỉ có hiệu lực trong phiên đang mở, mở lại app phải nhập lại. Bấm nút 18+ lần nữa để quay về chế độ an toàn.
+- Trong tab 18+ có thêm: **🔒 Khóa lại** (khóa ngay), **Tự khóa** (tắt, 5, 10 hoặc 30 phút không thao tác), **Chỉ ★** (chỉ hiện mục đã đánh dấu sao) và **Đổi khóa** (cần nhập khóa hiện tại, khóa mới 4 đến 12 chữ số, chỉ lưu dạng băm trên máy).
+- Quên khóa đã đổi: xóa dữ liệu trang trong trình duyệt để về khóa mặc định trong mã.
+- Nhập sai 5 lần sẽ bị tạm khóa 30 giây, các lần sau lâu hơn.
+- Trong mã chỉ lưu mã băm SHA-256 của khóa, không lưu khóa dạng chữ. Đổi khóa: sửa hằng `K18` trong `index.html` bằng SHA-256 của `vnc18:<khóa mới>`, rồi chạy `node tests/gate18.test.js` (sửa số khóa trong test cho khớp).
+- Lưu ý: app chạy hoàn toàn trên máy người dùng nên khóa này là rào chắn mềm, ngăn mở nhầm hoặc trẻ em bấm bừa, không chống được người biết sửa mã.
+- Các hộp xác nhận (xóa combo, xóa thư viện...) giờ là hộp thoại trong app, không còn dùng confirm()/alert() của trình duyệt vốn hay bị chặn trên PWA.
 
 ## Tiến độ nạp và đặt lại
 - Khi nạp model, thanh tiến độ hiện phần trăm thật: giải nén zip (số file), đọc PMX (phần trăm giải nén), và tải texture (số texture).

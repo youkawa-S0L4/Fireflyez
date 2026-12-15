@@ -29,6 +29,7 @@
 |---|---|
 | `tests/run-all.js` | Chạy toàn bộ bộ kiểm thử một lệnh: `node tests/run-all.js`. |
 | `tests/wiring.test.js` | Kiểm tra file tham chiếu có tồn tại, có trong cache offline, đúng thứ tự. |
+| `tests/gate18.test.js` | Kiểm tra khóa 18+: băm đúng, không lộ khóa, không có đường vòng. |
 | `tests/mod-*.test.js`, `tests/mod-ui.smoke.js`, `tests/mobile.smoke.js`, `tests/extras.test.js` | Bộ kiểm thử từng phần. |
 | `tests/ANDROID-CHECKLIST.md` | Checklist thử tay trên Android. |
 | `tools/bump-version.js` | Tăng phiên bản cache: `node tools/bump-version.js`. |
