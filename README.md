@@ -59,7 +59,16 @@ JSZIP_PATH=<đường dẫn thư mục jszip> node tests/mod-ui.smoke.js
 ## Cảnh báo 18+ và khóa mở
 - App mở ở chế độ an toàn. Muốn hiện nội dung 18+ (nút 18+ hoặc nút "Hiện nội dung 18+" ở cảnh báo model), phải tick đủ 18 tuổi và nhập **khóa số**. Không có khóa thì mọi mục 18+ vẫn ẩn.
 - Khóa mở chỉ có hiệu lực trong phiên đang mở, mở lại app phải nhập lại. Bấm nút 18+ lần nữa để quay về chế độ an toàn.
-- Trong tab 18+ có thêm: **🔒 Khóa lại** (khóa ngay), **Tự khóa** (tắt, 5, 10 hoặc 30 phút không thao tác), **Chỉ ★** (chỉ hiện mục đã đánh dấu sao) và **Đổi khóa** (cần nhập khóa hiện tại, khóa mới 4 đến 12 chữ số, chỉ lưu dạng băm trên máy).
+- Trong tab 18+ có thêm: **🔒 Khóa lại** (khóa ngay), **Tự khóa** (tắt, 5, 10 hoặc 30 phút không thao tác), **Chỉ ★** (chỉ hiện mục đã đánh dấu sao), **Đổi khóa** (cần nhập khóa hiện tại, khóa mới 4 đến 12 chữ số, chỉ lưu dạng băm trên máy) và **🔍 Soi** (chế độ soi chi tiết đầy đủ).
+- Chất lượng: thêm mức **Cực cao** (pixel ratio tới 3, texture tới 4096). Texture dùng mipmap + anisotropy (sắc nét khi nghiêng / zoom sát). Camera mượt hơn, cho phép zoom sát hơn.
+- Tab **Trang phục**: tự quét morph (type 8 + từ khóa Trung/Nhật/Anh), nhóm động, preset Mặc đủ / Đồ lót / Nude. Hỗ trợ wildcard `*`.
+- **Chế độ Soi** (🔍): ép Cực cao, FOV hẹp, zoom sát, camera mượt hơn, ẩn UI. Bật/tắt từ tab 18+ hoặc Trang phục; thoát sẽ khôi phục góc máy và chất lượng cũ.
+- **Mobile UX**: nút trang phục / 18+ to hơn (min 42–48px), feedback toast khi đổi.
+- **Tự nhận 18+**: heuristic mềm + material; hiện thống kê khi mở tab 18+; dùng `isAdMat` thống nhất.
+- **Lịch sử**: ↶/↷ morph + trang phục (MHIST), Ctrl+Z / Ctrl+Shift+Z.
+- **Mobile UX**: nút/checkbox to hơn, preset Cởi ngoài / Đồ lót / Nude, toast phản hồi mỗi lần chạm.
+- **Nhận diện 18+**: mở rộng từ khóa + heuristic mềm (chỉ bật khi model đã có tín hiệu cứng); quét morph + vật liệu khi nạp model.
+
 - Quên khóa đã đổi: xóa dữ liệu trang trong trình duyệt để về khóa mặc định trong mã.
 - Nhập sai 5 lần sẽ bị tạm khóa 30 giây, các lần sau lâu hơn.
 - Trong mã chỉ lưu mã băm SHA-256 của khóa, không lưu khóa dạng chữ. Đổi khóa: sửa hằng `K18` trong `index.html` bằng SHA-256 của `vnc18:<khóa mới>`, rồi chạy `node tests/gate18.test.js` (sửa số khóa trong test cho khớp).

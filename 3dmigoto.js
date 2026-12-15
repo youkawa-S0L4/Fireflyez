@@ -9,6 +9,83 @@
   let root, scene, camera, renderer, raf, filesBase = [], filesMod = [], urls = [], modelRoot = null, animating = false;
   let loopFn = null, tog = { tits: 0, ass: 0 }, applied = false, texCache = new WeakMap();
   let activeTab = 'mod'; // which list is being filled by file picker (mod | base)
+  let charInfo = null, iniMenu = [], iniKeyState = {};
+
+  // Tên nhân vật phổ biến Genshin + HSR (nhận diện từ tên file / .ini)
+  const CHAR_DB = [
+    {id:'furina',name:'Furina',game:'genshin',aliases:['furina','focalors']},
+    {id:'raiden',name:'Raiden Shogun',game:'genshin',aliases:['raiden','shogun']},
+    {id:'yae',name:'Yae Miko',game:'genshin',aliases:['yae','miko','yaemiko']},
+    {id:'ganyu',name:'Ganyu',game:'genshin',aliases:['ganyu']},
+    {id:'keqing',name:'Keqing',game:'genshin',aliases:['keqing']},
+    {id:'hutao',name:'Hu Tao',game:'genshin',aliases:['hutao','hu_tao','hu-tao']},
+    {id:'nahida',name:'Nahida',game:'genshin',aliases:['nahida']},
+    {id:'nilou',name:'Nilou',game:'genshin',aliases:['nilou']},
+    {id:'shenhe',name:'Shenhe',game:'genshin',aliases:['shenhe']},
+    {id:'yelan',name:'Yelan',game:'genshin',aliases:['yelan']},
+    {id:'ayaka',name:'Kamisato Ayaka',game:'genshin',aliases:['ayaka']},
+    {id:'kokomi',name:'Kokomi',game:'genshin',aliases:['kokomi']},
+    {id:'eula',name:'Eula',game:'genshin',aliases:['eula']},
+    {id:'jean',name:'Jean',game:'genshin',aliases:['jean']},
+    {id:'mona',name:'Mona',game:'genshin',aliases:['mona']},
+    {id:'amber',name:'Amber',game:'genshin',aliases:['amber']},
+    {id:'rosaria',name:'Rosaria',game:'genshin',aliases:['rosaria']},
+    {id:'lisa',name:'Lisa',game:'genshin',aliases:['lisa']},
+    {id:'ningguang',name:'Ningguang',game:'genshin',aliases:['ningguang']},
+    {id:'beidou',name:'Beidou',game:'genshin',aliases:['beidou']},
+    {id:'fischl',name:'Fischl',game:'genshin',aliases:['fischl']},
+    {id:'barbara',name:'Barbara',game:'genshin',aliases:['barbara']},
+    {id:'noelle',name:'Noelle',game:'genshin',aliases:['noelle']},
+    {id:'yoimiya',name:'Yoimiya',game:'genshin',aliases:['yoimiya']},
+    {id:'sara',name:'Kujou Sara',game:'genshin',aliases:['sara','kujou']},
+    {id:'shinobu',name:'Kuki Shinobu',game:'genshin',aliases:['shinobu','kuki']},
+    {id:'collei',name:'Collei',game:'genshin',aliases:['collei']},
+    {id:'dehya',name:'Dehya',game:'genshin',aliases:['dehya']},
+    {id:'kirara',name:'Kirara',game:'genshin',aliases:['kirara']},
+    {id:'lynette',name:'Lynette',game:'genshin',aliases:['lynette']},
+    {id:'furina',name:'Furina',game:'genshin',aliases:['furina']},
+    {id:'navia',name:'Navia',game:'genshin',aliases:['navia']},
+    {id:'clorinde',name:'Clorinde',game:'genshin',aliases:['clorinde']},
+    {id:'sigewinne',name:'Sigewinne',game:'genshin',aliases:['sigewinne']},
+    {id:'mualani',name:'Mualani',game:'genshin',aliases:['mualani']},
+    {id:'chasca',name:'Chasca',game:'genshin',aliases:['chasca']},
+    {id:'xilonen',name:'Xilonen',game:'genshin',aliases:['xilonen']},
+    {id:'mavuika',name:'Mavuika',game:'genshin',aliases:['mavuika']},
+    {id:'citlali',name:'Citlali',game:'genshin',aliases:['citlali']},
+    {id:'mizuki',name:'Mizuki',game:'genshin',aliases:['mizuki','yumemizuki']},
+    {id:'skirk',name:'Skirk',game:'genshin',aliases:['skirk']},
+    {id:'zibai',name:'Zibai',game:'genshin',aliases:['zibai']},
+    {id:'lumine',name:'Lumine',game:'genshin',aliases:['lumine','femaleplayer']},
+    {id:'firefly',name:'Firefly',game:'hsr',aliases:['firefly','sam']},
+    {id:'kafka',name:'Kafka',game:'hsr',aliases:['kafka']},
+    {id:'silverwolf',name:'Silver Wolf',game:'hsr',aliases:['silverwolf','silver_wolf','swolf']},
+    {id:'stelle',name:'Stelle',game:'hsr',aliases:['stelle']},
+    {id:'seele',name:'Seele',game:'hsr',aliases:['seele']},
+    {id:'bronya',name:'Bronya',game:'hsr',aliases:['bronya']},
+    {id:'himeko',name:'Himeko',game:'hsr',aliases:['himeko']},
+    {id:'march7th',name:'March 7th',game:'hsr',aliases:['march7','march7th','march']},
+    {id:'jingliu',name:'Jingliu',game:'hsr',aliases:['jingliu']},
+    {id:'fuxuan',name:'Fu Xuan',game:'hsr',aliases:['fuxuan','fu_xuan']},
+    {id:'tingyun',name:'Tingyun',game:'hsr',aliases:['tingyun']},
+    {id:'ruanmei',name:'Ruan Mei',game:'hsr',aliases:['ruanmei','ruan_mei']},
+    {id:'blackswan',name:'Black Swan',game:'hsr',aliases:['blackswan','black_swan']},
+    {id:'sparkle',name:'Sparkle',game:'hsr',aliases:['sparkle']},
+    {id:'robin',name:'Robin',game:'hsr',aliases:['robin']},
+    {id:'acheron',name:'Acheron',game:'hsr',aliases:['acheron']},
+    {id:'jade',name:'Jade',game:'hsr',aliases:['jade']},
+    {id:'feixiao',name:'Feixiao',game:'hsr',aliases:['feixiao']},
+    {id:'lingsha',name:'Lingsha',game:'hsr',aliases:['lingsha']},
+    {id:'yunli',name:'Yunli',game:'hsr',aliases:['yunli']},
+    {id:'rappa',name:'Rappa',game:'hsr',aliases:['rappa']},
+    {id:'theherta',name:'The Herta',game:'hsr',aliases:['theherta','the_herta']},
+    {id:'aglaea',name:'Aglaea',game:'hsr',aliases:['aglaea']},
+    {id:'castorice',name:'Castorice',game:'hsr',aliases:['castorice']},
+    {id:'cipher',name:'Cipher',game:'hsr',aliases:['cipher']},
+    {id:'mydei',name:'Mydei',game:'hsr',aliases:['mydei']},
+    {id:'tribbie',name:'Tribbie',game:'hsr',aliases:['tribbie']},
+    {id:'hyacine',name:'Hyacine',game:'hsr',aliases:['hyacine']},
+    {id:'cyrene',name:'Cyrene',game:'hsr',aliases:['cyrene']},
+  ];
 
   const css = `#migoto{position:fixed;inset:0;z-index:100;background:#080b12f2;color:#edf2ff;display:none;font:14px system-ui}
 #migoto.on{display:flex;flex-direction:column}
@@ -47,7 +124,7 @@
     root.id = 'migoto';
     root.innerHTML = `
 <header class="mh">
-  <strong>3DMigoto · v44 · Ghép mod + gốc</strong>
+  <strong>3DMigoto · v57 · HSR / Genshin</strong>
   <button id="mg-close">Đóng</button>
 </header>
 <button id="mg-x" aria-label="Đóng" title="Đóng">✕</button>
@@ -60,10 +137,12 @@
     </div>
     <div class="drop" id="mg-drop">
       <span id="mg-drop-label">Chọn / thả package <b>Mod</b> (Body/Hair)</span><br>
-      ZIP hoặc file .buf/.ib/.dds/.vb/.fmt<br>
+      ZIP hoặc file .buf/.ib/.dds/.vb/.fmt/.ini<br>
       <input id="mg-files" type="file" multiple accept=".zip,.rar,.7z,.vb,.ib,.fmt,.ini,.buf,.dds,.png,.jpg,.jpeg,.tga,.txt">
     </div>
     <div class="muted" id="mg-counts">Mod: 0 file · Gốc: 0 file</div>
+    <div class="stat" id="mg-char" style="display:none"></div>
+    <div class="actions" id="mg-find" style="display:none"></div>
     <div class="actions">
       <button class="primary" id="mg-build">Tái dựng (ghép)</button>
       <button id="mg-reset" disabled>Camera</button>
@@ -76,9 +155,10 @@
       <button id="mg-tits" disabled title="Giống phím H của mod">Ngực: tắt (H)</button>
       <button id="mg-ass" disabled title="Giống phím N của mod">Mông: tắt (N)</button>
     </div>
+    <div class="actions" id="mg-inimenu" style="display:none"></div>
     <div class="muted" id="mg-variant"></div>
-    <div class="stat" id="mg-stats">Chưa có dữ liệu.\n\nCách dùng nhanh:\n1. Tab Mod → nạp package bikini/body\n2. Tab Gốc → nạp dump full (có Face/Head)\n3. Tái dựng → Áp vào PMX đang mở</div>
-    <div class="muted">Face/Head ưu tiên từ Gốc · Body ưu tiên từ Mod · Hair ưu tiên Mod rồi Gốc. Animation vẫn từ PMX gốc.</div>
+    <div class="stat" id="mg-stats">Chưa có dữ liệu.\n\nHỗ trợ HSR + Genshin:\n• Nạp ZIP mod nude → tự nhận char + menu phím\n• Gợi ý link tải dump Gốc khớp\n• Tái dựng full màu → Áp vào PMX</div>
+    <div class="muted">Face ưu tiên Gốc · Body/Hair ưu tiên Mod. Animation từ PMX.</div>
     <div class="log" id="mg-log"></div>
   </aside>
 </div>`;
@@ -169,12 +249,146 @@
     $('#mg-counts').textContent = 'Mod: ' + filesMod.length + ' file · Gốc: ' + filesBase.length + ' file';
   }
 
+
   function log(msg) {
     const el = $('#mg-log');
     if (!el) return;
     el.textContent += (el.textContent ? '\n' : '') + msg;
     el.scrollTop = el.scrollHeight;
   }
+
+  function normName(s) {
+    return String(s || '').toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]+/g, '');
+  }
+  function detectGame(blob) {
+    if (/hsr|honkai|sr_|starrail|srmi/i.test(blob)) return 'hsr';
+    if (/genshin|gimi|gi_|yuanshen/i.test(blob)) return 'genshin';
+    return null;
+  }
+  function matchChar(blob) {
+    const n = normName(blob);
+    let best = null, score = 0;
+    for (const c of CHAR_DB) {
+      for (const a of c.aliases) {
+        const an = normName(a);
+        if (an.length >= 3 && n.includes(an) && an.length > score) {
+          best = c; score = an.length;
+        }
+      }
+    }
+    return best;
+  }
+  async function parseIniFiles(fileList) {
+    const keys = [];
+    let charGuess = null, gameGuess = null, blob = '';
+    for (const f of fileList) {
+      if (!/\.ini$/i.test(f.name)) continue;
+      let text = '';
+      try { text = await f.text(); } catch (e) { continue; }
+      blob += ' ' + f.name + ' ' + text.slice(0, 8000);
+      // [KeySomething] key = x
+      const sections = text.split(/^\s*\[/m);
+      for (const sec of sections) {
+        const nl = sec.indexOf(']');
+        if (nl < 0) continue;
+        const title = sec.slice(0, nl).trim();
+        const body = sec.slice(nl + 1);
+        if (/^key/i.test(title) || /^Key/.test(title)) {
+          const km = body.match(/^\s*key\s*=\s*([^\r\n;]+)/im);
+          const type = /swap|cycle|var/i.test(title + body) ? 'swap' : 'toggle';
+          const label = title.replace(/^key/i, '').replace(/([A-Z])/g, ' $1').trim() || title;
+          keys.push({ id: title, label: label || title, key: km ? km[1].trim() : '', type });
+        }
+        // TextureOverrideCharNameBody → char
+        const tm = title.match(/^TextureOverride([A-Za-z][A-Za-z0-9]+)(Body|Head|Dress|Hair|Face|Extra)?$/i);
+        if (tm && tm[1].length >= 3) {
+          const hit = matchChar(tm[1]);
+          if (hit) charGuess = hit;
+          else if (!charGuess) charGuess = { id: tm[1].toLowerCase(), name: tm[1], game: detectGame(blob) || 'genshin', aliases: [tm[1].toLowerCase()] };
+        }
+      }
+      if (!gameGuess) gameGuess = detectGame(f.name + text);
+    }
+    return { keys, charGuess, gameGuess, blob };
+  }
+  async function analyzePackage(fileList) {
+    const names = fileList.map(f => (f._zipPath || f.name || '')).join(' ');
+    let info = matchChar(names);
+    let game = detectGame(names);
+    const ini = await parseIniFiles(fileList);
+    if (ini.charGuess) info = ini.charGuess;
+    if (ini.gameGuess) game = ini.gameGuess;
+    if (info && !info.game) info.game = game || info.game;
+    if (info && game) info = Object.assign({}, info, { game: info.game || game });
+    charInfo = info;
+    iniMenu = ini.keys || [];
+    // merge with existing files' names too
+    const allNames = [...filesMod, ...filesBase].map(f => f._zipPath || f.name).join(' ');
+    if (!charInfo) charInfo = matchChar(allNames);
+    if (charInfo && !charInfo.game) charInfo.game = detectGame(allNames) || 'genshin';
+    renderCharPanel();
+    renderIniMenu();
+    if (charInfo) log('Nhân vật: ' + charInfo.name + ' (' + (charInfo.game === 'hsr' ? 'HSR' : 'Genshin') + ')');
+    else log('Chưa nhận ra nhân vật — vẫn dựng mesh được. Đặt tên ZIP có tên char sẽ khớp tốt hơn.');
+    if (iniMenu.length) log('Menu từ .ini: ' + iniMenu.length + ' phím/toggle');
+  }
+  function renderCharPanel() {
+    const el = $('#mg-char'), find = $('#mg-find');
+    if (!el || !find) return;
+    if (!charInfo) { el.style.display = 'none'; find.style.display = 'none'; return; }
+    const g = charInfo.game === 'hsr' ? 'Honkai: Star Rail' : 'Genshin Impact';
+    el.style.display = 'block';
+    el.textContent = 'Nhân vật: ' + charInfo.name + '\nGame: ' + g + '\n→ Tìm dump Gốc / PMX khớp bên dưới (mở web, tự tải).';
+    find.style.display = 'flex';
+    find.innerHTML = '';
+    const q = encodeURIComponent(charInfo.name);
+    const q2 = encodeURIComponent(charInfo.name + (charInfo.game === 'hsr' ? ' HSR' : ' Genshin') + ' 3dmigoto');
+    const links = [
+      ['GameBanana mod', 'https://gamebanana.com/search?_sType=Mod&_sModelName=Mod&_sOrder=bestmatch&st=' + q],
+      ['GameBanana dump/gốc', 'https://gamebanana.com/search?_sType=Mod&_sModelName=Mod&_sOrder=bestmatch&st=' + encodeURIComponent(charInfo.name + ' dump')],
+      ['Tìm PMX / model', 'https://www.google.com/search?q=' + encodeURIComponent(charInfo.name + ' PMX OR "model dump" ' + (charInfo.game === 'hsr' ? 'HSR OR "star rail"' : 'Genshin'))],
+      ['Tìm nude mod', 'https://www.google.com/search?q=' + q2 + '+nude+mod'],
+    ];
+    for (const [lab, url] of links) {
+      const b = document.createElement('button');
+      b.textContent = lab;
+      b.onclick = () => window.open(url, '_blank', 'noopener');
+      find.append(b);
+    }
+  }
+  function renderIniMenu() {
+    const box = $('#mg-inimenu');
+    if (!box) return;
+    box.innerHTML = '';
+    if (!iniMenu.length) { box.style.display = 'none'; return; }
+    box.style.display = 'flex';
+    const title = document.createElement('div');
+    title.className = 'muted';
+    title.style.width = '100%';
+    title.textContent = 'Menu từ file .ini mod:';
+    box.append(title);
+    for (const item of iniMenu.slice(0, 24)) {
+      const id = item.id;
+      if (iniKeyState[id] === undefined) iniKeyState[id] = 0;
+      const b = document.createElement('button');
+      const lab = item.label + (item.key ? ' [' + item.key + ']' : '');
+      b.textContent = lab + (iniKeyState[id] ? ' ✓' : '');
+      b.classList.toggle('on', !!iniKeyState[id]);
+      b.title = 'Toggle theo .ini: ' + id;
+      b.onclick = () => {
+        iniKeyState[id] = iniKeyState[id] ? 0 : 1;
+        b.textContent = lab + (iniKeyState[id] ? ' ✓' : '');
+        b.classList.toggle('on', !!iniKeyState[id]);
+        // map known size keys
+        if (/tit|breast|ngực|boob/i.test(id + item.label)) { tog.tits = iniKeyState[id]; updateToggleUI(); }
+        if (/ass|hip|mông|butt/i.test(id + item.label)) { tog.ass = iniKeyState[id]; updateToggleUI(); }
+        if (modelRoot) build({ keepCam: true }).then(() => { if (applied) applyToPMX(true); });
+        log('Menu: ' + item.label + ' → ' + (iniKeyState[id] ? 'bật' : 'tắt'));
+      };
+      box.append(b);
+    }
+  }
+
 
   function open() {
     addUI();
@@ -208,9 +422,12 @@
     renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     view.append(renderer.domElement);
-    scene.add(new THREE.DirectionalLight(0xffffff, 1.15).translateX(2).translateY(4).translateZ(3));
-    scene.add(new THREE.AmbientLight(0x8899bb, 0.55));
-    scene.add(new THREE.HemisphereLight(0xddeeff, 0x223344, 0.35));
+    const dl = new THREE.DirectionalLight(0xffffff, 1.35); dl.position.set(2, 4, 3); scene.add(dl);
+    const dl2 = new THREE.DirectionalLight(0xfff0e8, 0.45); dl2.position.set(-2, 1, -2); scene.add(dl2);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x334455, 0.4));
+    try { if (renderer.outputEncoding !== undefined) renderer.outputEncoding = THREE.sRGBEncoding; } catch (e) {}
+
     let dragging = false, lx = 0, ly = 0, theta = 0.6, phi = 0.4, dist = 2.8;
     const updateCam = () => {
       camera.position.set(dist * Math.sin(theta) * Math.cos(phi), dist * Math.sin(phi), dist * Math.cos(theta) * Math.cos(phi));
@@ -284,6 +501,7 @@
     if (target === 'mod') filesMod = mergeFiles(filesMod, out); else filesBase = mergeFiles(filesBase, out);
     updateCounts();
     log('Đã nạp ' + out.length + ' file vào ' + (target === 'mod' ? 'Mod' : 'Gốc'));
+    await analyzePackage([...filesMod, ...filesBase]);
     saveStore();
     await build({ keepLog: true });
   }
@@ -451,7 +669,9 @@
     } else if (pfFlags & DDPF_RGB) format = 'rgba';
     else throw new Error('Pixel format không hỗ trợ');
     // Giới hạn kích thước texture (ảnh 8192x4096 làm điện thoại đơ/hết RAM)
-    const MAX_TEX = 2048;
+    const isMobile = /Android|iPhone|iPad|Mobi/i.test(navigator.userAgent);
+    const MAX_TEX = isMobile ? 2048 : 4096;
+
     const f = Math.max(1, Math.ceil(Math.max(width, height) / MAX_TEX));
     const ow = Math.max(1, Math.floor(width / f)), oh = Math.max(1, Math.floor(height / f));
     let rgba;
@@ -515,8 +735,13 @@
     const tex = new THREE.DataTexture(rgba, ow, oh, THREE.RGBAFormat);
     tex.needsUpdate = true; tex.flipY = false; tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
     tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.generateMipmaps = true;
+    try { tex.encoding = THREE.sRGBEncoding; } catch (e) {}
+
+    try { const maxA = (window.__vncRenderer && window.__vncRenderer.capabilities.getMaxAnisotropy()) || 8; tex.anisotropy = Math.min(16, maxA); } catch(e) { tex.anisotropy = 8; }
+
     log('DDS OK: ' + file.name + ' ' + ow + 'x' + oh + ' (' + format + ')');
     return tex;
+
   }
 
   async function loadTexture(file) {
@@ -532,7 +757,8 @@
     }
     if (/\.(png|jpe?g|tga)$/i.test(file.name)) {
       const u = URL.createObjectURL(file); urls.push(u);
-      return await new Promise(res => new THREE.TextureLoader().load(u, t => { t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; res(t); }, undefined, () => res(null)));
+      return await new Promise(res => new THREE.TextureLoader().load(u, t => { t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; try { const maxA = (window.__vncRenderer && window.__vncRenderer.capabilities.getMaxAnisotropy()) || 8; t.anisotropy = Math.min(16, maxA); } catch(e) { t.anisotropy = 8; } res(t); }, undefined, () => res(null)));
+
     }
     return null;
   }
@@ -622,25 +848,9 @@
         }
       }
     }
-    let matMap = null;
-    const candidates = texFiles.filter(t => {
-      const tn = t.name.toLowerCase(), key = g.key.toLowerCase();
-      return tn.includes(key) || (g.part === 'body' && /body.*(diffuse|albedo|color)/i.test(tn)) ||
-        (g.part === 'hair' && /hair.*(diffuse|albedo|color)/i.test(tn)) ||
-        (g.part === 'face' && /face|head.*(diffuse|albedo|color)/i.test(tn));
-    });
-    candidates.sort((a, b) => {
-      const score = (n, f) => {
-        let s = (f._variant === g.variant) ? 5 : 0;
-        if (/diffuse|albedo|basecolor|color/i.test(n) && !/light/i.test(n)) s += 20;
-        if (/lightmap|light_map|lm\b/i.test(n)) s -= 15;
-        if (/normal|bump|specular|metal/i.test(n)) s -= 10;
-        if (/\.png|\.jpe?g/i.test(n)) s += 2;
-        return s;
-      };
-      return score(b.name, b) - score(a.name, a);
-    });
-    if (candidates.length) matMap = await loadTexture(candidates[0]);
+    // Khớp texture thông minh (giống cách xem mod Genshin/HSR):
+    // 1) cùng prefix/hash với component  2) Diffuse/Albedo  3) theo part  4) fallback bất kỳ diffuse trong package
+    const matMap = await findBestTexture(g, texFiles);
 
     const meshes = [];
     for (const ibFile of g.ibs) {
@@ -654,19 +864,83 @@
       if (uvs) geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
       geo.setIndex(new THREE.BufferAttribute(indices, 1));
       geo.computeBoundingSphere();
+      if (geo.attributes.normal) { /* keep */ } else geo.computeVertexNormals();
       const mat = new THREE.MeshStandardMaterial({
-        color: matMap ? 0xffffff : 0xb8c0cc, roughness: 0.78, metalness: 0.05,
-        side: THREE.DoubleSide, map: matMap || null
+        color: 0xffffff, roughness: 0.85, metalness: 0.02,
+        side: THREE.DoubleSide, map: matMap || null,
+        transparent: !!(matMap && matMap.format === THREE.RGBAFormat),
+        alphaTest: matMap ? 0.02 : 0
       });
+      if (matMap && matMap.encoding !== undefined) { try { mat.map.encoding = THREE.sRGBEncoding; } catch (e) {} }
       const mesh = new THREE.Mesh(geo, mat);
       mesh.name = g.key + (ibFile._sub || '') + (tag ? '@' + tag : '');
       mesh.userData.part = g.part;
       mesh.userData.source = tag;
       meshes.push(mesh);
-      log((tag || '') + ' ' + mesh.name + ' [' + g.part + '] ' + vcount + 'v ' + Math.floor(ic / 3) + 'tri' + (matMap ? ' +tex' : ''));
+      log((tag || '') + ' ' + mesh.name + ' [' + g.part + '] ' + vcount + 'v ' + Math.floor(ic / 3) + 'tri' + (matMap ? ' +tex(' + (matMap.name || '?') + ')' : ' (chưa có texture)'));
     }
     return meshes;
   }
+
+  // Tách token hữu ích từ tên file (hash, part, Diffuse...)
+  function nameTokens(n) {
+    return String(n || '').toLowerCase().replace(/\\/g, '/').split('/').pop()
+      .replace(/\.(dds|png|jpe?g|tga|buf|ib)$/i, '')
+      .split(/[_\-.\s]+/).filter(Boolean);
+  }
+  function pathPrefix(n) {
+    const s = String(n || '').replace(/\\/g, '/');
+    const i = s.lastIndexOf('/');
+    return i >= 0 ? s.slice(0, i).toLowerCase() : '';
+  }
+  async function findBestTexture(g, texFiles) {
+    if (!texFiles || !texFiles.length) return null;
+    const key = (g.key || '').toLowerCase();
+    const keyTok = nameTokens(g.key);
+    const part = g.part || 'other';
+    const scoreOne = (f) => {
+      const n = f.name.toLowerCase();
+      const base = n.replace(/\\/g, '/').split('/').pop();
+      const tok = nameTokens(f.name);
+      let s = 0;
+      // cùng thư mục / variant
+      if (f._variant && f._variant === g.variant) s += 8;
+      if (pathPrefix(f.name) && pathPrefix(g.pos && g.pos.name) && pathPrefix(f.name) === pathPrefix(g.pos.name)) s += 12;
+      // trùng hash/prefix component (thường 8+ hex)
+      for (const t of keyTok) {
+        if (t.length >= 6 && (base.includes(t) || tok.includes(t))) s += t.length >= 8 ? 25 : 12;
+      }
+      if (key && base.includes(key.slice(0, Math.min(12, key.length)))) s += 15;
+      // ưu tiên Diffuse / Albedo / Color, tránh lightmap/normal
+      if (/diffuse|albedo|basecolor|base_color|\bcol\b|color|d\.|ps-t0|diffuseMap/i.test(base) && !/light/i.test(base)) s += 30;
+      if (/lightmap|light_map|\blm\b|shadow/i.test(base)) s -= 25;
+      if (/normal|bump|specular|metal|rough|orm|ao\b/i.test(base)) s -= 20;
+      // theo part
+      if (part === 'body' && /body|dress|cloth|outfit|体|服装/i.test(base)) s += 10;
+      if (part === 'hair' && /hair|发|髪|髪/i.test(base)) s += 10;
+      if (part === 'face' && /face|head|脸|頭|头|skin/i.test(base)) s += 10;
+      // định dạng ổn định
+      if (/\.png|\.jpe?g/i.test(base)) s += 3;
+      if (/\.dds/i.test(base)) s += 4;
+      return s;
+    };
+    const ranked = texFiles.map(f => ({ f, s: scoreOne(f) })).filter(x => x.s > 0).sort((a, b) => b.s - a.s);
+    // nếu không ai > 0, vẫn thử lấy texture diffuse bất kỳ trong package (tránh model xám)
+    let pick = ranked[0];
+    if (!pick) {
+      const anyDiff = texFiles.find(f => /diffuse|albedo|color/i.test(f.name) && !/light|normal|metal/i.test(f.name));
+      if (anyDiff) pick = { f: anyDiff, s: 1 };
+      else if (texFiles.length === 1) pick = { f: texFiles[0], s: 1 };
+    }
+    if (!pick) { log('Không khớp texture cho ' + g.key); return null; }
+    const tex = await loadTexture(pick.f);
+    if (tex) {
+      try { tex.encoding = THREE.sRGBEncoding; tex.name = pick.f.name; } catch (e) {}
+      log('Texture ' + g.key + ' ← ' + pick.f.name + ' (score ' + pick.s + ')');
+    }
+    return tex;
+  }
+
 
   async function build(opts) {
     opts = opts || {};

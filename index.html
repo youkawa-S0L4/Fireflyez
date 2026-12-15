@@ -169,8 +169,11 @@ const $=s=>document.querySelector(s),cover=$('#cover'),msg=$('#msg');
 let MS=[],AI=-1,LD=0,ADDM=0,prevA=null,vmdAll=true,PEND=null,LIB=[],LIBK=new Set(),LAST={},PRE=null,NOPK=false,CURSRC=null,SW=0;
 let ADULT=false,P=null,mesh,bones=[],rest=[],mats=[],base,baseUV,geo,W=[],MV=[],dirty=false,tab='face',auto=false;
 let RBON=false,RBL=0,RBP=null,RBGEN=0,RBLF=0,RBDT=1/60;
-const RX_M=/繩|縄|绳|淫|乳|穴|陰|尿|子宮|子宫|後穴|妊娠|刻度|口球|眼罩|BDSM|Ahegao|勒|肛|胖次|破洞|露胸|露出|胸_|胸繩|胸罩|sex|Fullbody|Bunny|兔|臀|胯|腹凸|乳首|奶|裸|脱|脫|精液|潮吹|喘|發情|发情|興奮|兴奋|拘束|綁|绑|手銬|手铐|跳蛋|按摩棒|エロ|えっち|アヘ|勃起|射精|精子|愛液|爱液|母乳|授乳|絶頂|绝顶|高潮|快楽|膣|陰茎|阴茎|陰莖|陰核|阴核|男根|睾丸|ペニス|フェラ|中出し|挿入|騎乗位|正常位|後背位|緊縛|猿轡|首輪|手枷|足枷|触手|觸手|媚薬|催眠|乳輪|乳頭|乳头|おっぱい|パンチラ|半脱|透け|失禁|放尿|口交|內射|内射|呻吟|淫紋|淫纹|nude|naked|nipple|pussy|vagina|\bcum\b|bondage|dildo|vibrator|topless|ahegao|semen|penis|lewd/i;
-const RX_X=/淫|刻度|乳|肛|繩|绳|口球|口枷|眼罩|兔女郎/;
+const RX_M=/繩|縄|绳|淫|乳|穴|陰|尿|子宮|子宫|後穴|妊娠|刻度|口球|眼罩|BDSM|Ahegao|勒|肛|胖次|破洞|露胸|露出|胸_|胸繩|胸罩|sex|Fullbody|Bunny|兔|臀|胯|腹凸|乳首|奶|裸|脱|脫|精液|潮吹|喘|發情|发情|興奮|兴奋|拘束|綁|绑|手銬|手铐|跳蛋|按摩棒|エロ|えっち|アヘ|勃起|射精|精子|愛液|爱液|母乳|授乳|絶頂|绝顶|高潮|快楽|膣|陰茎|阴茎|陰莖|陰核|阴核|男根|睾丸|ペニス|フェラ|中出し|挿入|騎乗位|正常位|後背位|緊縛|猿轡|首輪|手枷|足枷|触手|觸手|媚薬|催眠|乳輪|乳頭|乳头|おっぱい|パンチラ|半脱|透け|失禁|放尿|口交|內射|内射|呻吟|淫紋|淫纹|nude|naked|nipple|pussy|vagina|\bcum\b|bondage|dildo|vibrator|topless|ahegao|semen|penis|lewd|genitals?|crotch|areola|clit|labia|anus|erect|orgasm|moan|squirt|tentacle|slave|gag|blindfold|handcuff|shibari|kinbaku|r18|nsfw|hentai|エロい|乳首|まんこ|ちんこ|パイズリ|クンニ|手コキ|顔射|口内|膣内|アナル|調教|肉便器|性器|陰部|恥部|秘部|下体|股間|開脚|M字|正常位|後背位|騎乗|挿入|中出し/i;
+const RX_X=/淫|刻度|乳|肛|繩|绳|口球|口枷|眼罩|兔女郎|乳首|乳头|陰|性器|下体|股間|genitals?|nipple|pussy|penis|anus|crotch|areola/i;
+// Heuristic bổ sung: tên gần 18+ (điểm số) – morph/material không khớp RX_M cứng vẫn có thể bị gắn cờ
+const RX_AD_SOFT=/胸|乳|臀|胯|腰|腿|腿間|股|裸|脱|脫|透|肌|skin|body|bodya|bodyb|slick|wet|sweat|blush|ahoge|ahe|heart.*eye|heart.*pupil|tongue|open.?mouth|drool|saliva|tear|cry.*sex|sexy|erotic|expose|reveal|strip|undress|半裸|全裸|下着|水着|泳装|bikini|sling|micro|slit|side.?boob|underboob|cleavage|cameltoe/i;
+
 /* ---------- tự dịch tên mục sang tiếng Việt ---------- */
 const VI_D=[['スカートめくり','vén váy'],['ポニーテール','tóc đuôi ngựa'],['ツインテール','tóc hai bím'],['ストッキング','tất da'],['ハートマーク','dấu tim'],['ハイライト','điểm sáng'],['ワンピース','váy liền'],['ジャケット','áo khoác'],['チョーカー','vòng cổ choker'],['まばたき','chớp mắt'],['ウインク','nháy mắt'],['ウィンク','nháy mắt'],['ハート目','mắt tim'],['あひる口','môi vịt'],['スカート','váy'],['ブラウス','áo sơ mi nữ'],['セーター','áo len'],['パーカー','áo hoodie'],['マフラー','khăn quàng'],['ネクタイ','cà vạt'],['サンダル','dép'],['チャイナ','sườn xám'],['タトゥー','hình xăm'],['おっぱい','ngực'],['亀甲縛り','trói kikkou'],['パンチラ','lộ quần lót'],['悲しい','buồn'],['ハート','trái tim'],['蝴蝶結','nơ'],['蝴蝶结','nơ'],['高跟鞋','giày cao gót'],['按摩棒','đồ chơi'],['兔女郎','cô thỏ'],['長い髪','tóc dài'],['頬染め','ửng má'],['怒った','giận'],['驚いた','ngạc nhiên'],['ジト目','mắt lườm'],['口開け','mở miệng'],['舌出し','thè lưỡi'],['八重歯','răng khểnh'],['無表情','vô cảm'],['困り眉','lông mày buồn'],['眉下げ','hạ lông mày'],['アホ毛','sợi tóc dựng'],['ニーソ','tất cao'],['タイツ','quần tất'],['シャツ','áo sơ mi'],['コート','áo khoác dài'],['マント','áo choàng'],['リボン','ruy băng'],['ベルト','thắt lưng'],['ブーツ','bốt'],['ヒール','giày cao gót'],['メイド','hầu gái'],['バニー','thỏ'],['ブルマ','quần bloomers'],['スク水','đồ bơi học sinh'],['ビキニ','bikini'],['マスク','khẩu trang'],['太もも','đùi'],['日焼け','rám nắng'],['ペニス','dương vật'],['ちんこ','dương vật'],['まんこ','vùng kín'],['中出し','bắn trong'],['フェラ','khẩu giao'],['騎乗位','tư thế cưỡi'],['正常位','tư thế thường'],['後背位','tư thế sau'],['拘束衣','áo trói'],['拘束具','dụng cụ trói'],['半脱ぎ','cởi dở'],['全脱ぎ','cởi hết'],['ずらし','kéo lệch'],['めくり','vén'],['非表示','ẩn'],['眨眼','nháy mắt'],['微笑','mỉm cười'],['笑い','cười'],['怒り','giận dữ'],['困る','bối rối'],['驚き','ngạc nhiên'],['臉紅','đỏ mặt'],['脸红','đỏ mặt'],['紅暈','ửng hồng'],['红晕','ửng hồng'],['虎牙','răng nanh'],['瞳孔','đồng tử'],['愛心','trái tim'],['爱心','trái tim'],['眼鏡','kính'],['眼镜','kính'],['頭髮','tóc'],['头发','tóc'],['緞帶','ruy băng'],['缎带','ruy băng'],['腰帶','thắt lưng'],['腰带','thắt lưng'],['項圈','vòng cổ'],['项圈','vòng cổ'],['鈴鐺','chuông'],['铃铛','chuông'],['披風','áo choàng'],['披风','áo choàng'],['圍裙','tạp dề'],['围裙','tạp dề'],['內衣','đồ lót'],['内衣','đồ lót'],['絲襪','tất lụa'],['丝袜','tất lụa'],['手套','găng tay'],['披肩','khăn choàng'],['首飾','trang sức cổ'],['首饰','trang sức cổ'],['胸飾','trang sức ngực'],['胸饰','trang sức ngực'],['腿飾','phụ kiện chân'],['腿饰','phụ kiện chân'],['眉毛','lông mày'],['睫毛','lông mi'],['眼睛','mắt'],['嘴巴','miệng'],['閉眼','nhắm mắt'],['闭眼','nhắm mắt'],['睜眼','mở mắt'],['睁眼','mở mắt'],['全裸','khỏa thân'],['裸体','khỏa thân'],['乳首','đầu ngực'],['潮吹','phun trào'],['精液','dịch'],['發情','động dục'],['发情','động dục'],['興奮','hưng phấn'],['兴奋','hưng phấn'],['拘束','trói buộc'],['手銬','còng tay'],['手铐','còng tay'],['跳蛋','đồ chơi rung'],['子宮','tử cung'],['子宫','tử cung'],['妊娠','mang thai'],['刻度','vạch chia'],['口球','bịt miệng'],['口枷','bịt miệng'],['眼罩','bịt mắt'],['胖次','quần lót'],['胸罩','áo ngực'],['破洞','rách lỗ'],['露胸','lộ ngực'],['露出','lộ'],['腹凸','bụng phồng'],['後穴','lỗ sau'],['玩具','đồ chơi'],['照れ','ngượng ngùng'],['隱藏','ẩn'],['隐藏','ẩn'],['顯示','hiện'],['显示','hiện'],['隠す','ẩn'],['表情','biểu cảm'],['涙目','mắt ngấn lệ'],['笑顔','nụ cười'],['泣き','khóc'],['半目','mắt hé'],['白目','lòng trắng mắt'],['星目','mắt sao'],['にこ','cười tươi'],['髪型','kiểu tóc'],['前髪','mái'],['後髪','tóc sau'],['横髪','tóc mai'],['獣耳','tai thú'],['猫耳','tai mèo'],['狐耳','tai cáo'],['尻尾','đuôi'],['制服','đồng phục'],['水着','đồ bơi'],['下着','đồ lót'],['靴下','tất'],['帽子','mũ'],['和服','kimono'],['浴衣','yukata'],['裸足','chân trần'],['眼帯','bịt mắt'],['包帯','băng gạc'],['刺青','hình xăm'],['紋章','huy hiệu'],['旗袍','sườn xám'],['洋裝','váy liền'],['洋装','váy liền'],['外套','áo khoác'],['上衣','áo trên'],['下衣','đồ dưới'],['內褲','quần lót'],['内裤','quần lót'],['短褲','quần short'],['短裤','quần short'],['長褲','quần dài'],['长裤','quần dài'],['裙子','váy'],['泳衣','đồ bơi'],['校服','đồng phục'],['圍巾','khăn quàng'],['围巾','khăn quàng'],['耳環','khuyên tai'],['耳环','khuyên tai'],['項鍊','dây chuyền'],['项链','dây chuyền'],['戒指','nhẫn'],['手環','vòng tay'],['手环','vòng tay'],['乳房','vú'],['乳輪','quầng vú'],['乳头','đầu ngực'],['乳頭','đầu ngực'],['乳暈','quầng vú'],['太腿','đùi'],['大腿','đùi'],['へそ','rốn'],['肚臍','rốn'],['肚脐','rốn'],['背中','lưng'],['鎖骨','xương đòn'],['锁骨','xương đòn'],['皮膚','da'],['皮肤','da'],['勃起','cương cứng'],['射精','xuất tinh'],['精子','tinh trùng'],['愛液','dịch nhờn'],['爱液','dịch nhờn'],['母乳','sữa mẹ'],['噴乳','tiết sữa'],['授乳','cho bú'],['絶頂','cao trào'],['绝顶','cao trào'],['高潮','cao trào'],['快楽','khoái lạc'],['官能','khoái cảm'],['痙攣','co giật'],['痉挛','co giật'],['失禁','tiểu không kiểm soát'],['放尿','tiểu'],['肛門','hậu môn'],['肛门','hậu môn'],['陰道','âm đạo'],['阴道','âm đạo'],['陰茎','dương vật'],['陰莖','dương vật'],['阴茎','dương vật'],['陰核','âm vật'],['阴核','âm vật'],['陰蒂','âm vật'],['阴蒂','âm vật'],['男根','dương vật'],['睾丸','tinh hoàn'],['內射','bắn trong'],['内射','bắn trong'],['挿入','đưa vào'],['插入','đưa vào'],['結合','giao hợp'],['口交','khẩu giao'],['緊縛','trói chặt'],['紧缚','trói chặt'],['縛り','trói'],['猿轡','bịt miệng'],['首輪','vòng cổ'],['手枷','còng tay'],['足枷','còng chân'],['蝋燭','nến'],['触手','xúc tu'],['觸手','xúc tu'],['媚薬','thuốc kích dục'],['洗脳','tẩy não'],['催眠','thôi miên'],['淫乱','dâm đãng'],['変態','biến thái'],['透け','trong suốt'],['透明','trong suốt'],['半脫','cởi dở'],['半脱','cởi dở'],['脱衣','cởi đồ'],['脫衣','cởi đồ'],['全脫','cởi hết'],['全脱','cởi hết'],['呻吟','rên'],['喘息','thở dốc'],['束縛','trói buộc'],['束缚','trói buộc'],['捆綁','trói'],['捆绑','trói'],['調教','huấn luyện'],['调教','huấn luyện'],['奴隸','nô lệ'],['奴隶','nô lệ'],['懷孕','mang thai'],['怀孕','mang thai'],['腹紋','hoa văn bụng'],['淫紋','ấn dâm'],['淫纹','ấn dâm'],['胸衣','áo ngực'],['奶子','ngực'],['私處','vùng kín'],['私处','vùng kín'],['下體','vùng kín'],['下体','vùng kín'],['陰部','vùng kín'],['阴部','vùng kín'],['補正','chỉnh'],['补正','chỉnh'],['調整','điều chỉnh'],['调整','điều chỉnh'],['消す','xóa'],['表示','hiển thị'],['切替','chuyển'],['切换','chuyển'],['切換','chuyển'],['輪郭','viền'],['模様','họa tiết'],['繩','dây trói'],['縄','dây trói'],['绳','dây trói'],['淫','dâm'],['乳','ngực'],['穴','lỗ'],['陰','vùng kín'],['尿','nước tiểu'],['肛','hậu môn'],['勒','siết'],['臀','mông'],['胯','hông'],['兔','thỏ'],['喘','thở gấp'],['裸','trần'],['脱','cởi'],['脫','cởi'],['綁','trói'],['绑','trói'],['眼','mắt'],['眉','lông mày'],['嘴','miệng'],['口','miệng'],['笑','cười'],['怒','giận'],['哭','khóc'],['悲','buồn'],['驚','ngạc nhiên'],['惊','ngạc nhiên'],['喜','vui'],['困','buồn ngủ'],['閉','nhắm'],['闭','nhắm'],['開','mở'],['开','mở'],['瞳','con ngươi'],['星','sao'],['汗','mồ hôi'],['淚','nước mắt'],['泪','nước mắt'],['涙','nước mắt'],['舌','lưỡi'],['牙','răng'],['歯','răng'],['心','tim'],['髮','tóc'],['髪','tóc'],['发','tóc'],['帽','mũ'],['耳','tai'],['尾','đuôi'],['翅','cánh'],['角','sừng'],['衣','áo'],['裙','váy'],['褲','quần'],['裤','quần'],['襪','tất'],['袜','tất'],['鞋','giày'],['靴','bốt'],['袖','tay áo'],['飾','trang sức'],['饰','trang sức'],['領','cổ áo'],['领','cổ áo'],['胸','ngực'],['腿','chân'],['手','tay'],['腳','chân'],['脚','chân'],['腰','eo'],['腹','bụng'],['頭','đầu'],['头','đầu'],['臉','mặt'],['脸','mặt'],['紅','đỏ'],['红','đỏ'],['白','trắng'],['黑','đen'],['大','to'],['小','nhỏ'],['左','trái'],['右','phải'],['上','trên'],['下','dưới'],['前','trước'],['後','sau'],['后','sau'],['內','trong'],['内','trong'],['外','ngoài'],['全','toàn bộ'],['無','không'],['无','không'],['頬','má'],['翼','cánh'],['羽','lông vũ'],['袴','hakama'],['傷','vết thương'],['尻','mông'],['首','cổ'],['肩','vai'],['腕','cánh tay'],['足','chân'],['指','ngón tay'],['爪','móng'],['肌','da'],['膚','da'],['膣','âm đạo'],['鞭','roi'],['噴','phun'],['喷','phun'],['汁','dịch'],['性','tình dục'],['愛','yêu'],['爱','yêu'],['消','xóa'],['影','bóng'],['光','sáng'],['线','đường'],['線','đường'],['色','màu'],['花','hoa'],['蝶','bướm'],['雪','tuyết'],['月','trăng'],['日','ngày'],['夜','đêm'],['水','nước'],['火','lửa'],['風','gió'],['金','vàng'],['銀','bạc'],['青','xanh dương'],['緑','xanh lá'],['黄','vàng'],['紫','tím'],['桃','hồng'],['粉','hồng'],['灰','xám']];
 const VI_X={'あ':'âm A','い':'âm I','う':'âm U','え':'âm E','お':'âm O','ん':'âm N'};
@@ -212,8 +215,34 @@ trBusy=0;if(ok&&!(document.activeElement&&document.activeElement.type=='range')&
 function vn(n){const r=SET.rn&&SET.rn[n];if(r)return r;if(!CJK.test(n)&&!/[A-Za-z]{3,}/.test(n))return n;const[l,u]=viLoc2(n);if(!u)return l;if(TR[n])return viStyle(TR[n]);trAsk(n);return l}
 const nd=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
 function hit(n,q){return n.toLowerCase().includes(q)||nd(vn(n)).includes(nd(q))}
-function isAd(n){const o=SET.ov&&SET.ov[n];return o===1||(o!==0&&RX_M.test(n))}
+function isAd(n){const o=SET.ov&&SET.ov[n];if(o===1)return true;if(o===0)return false;if(RX_M.test(n))return true;
+// soft heuristic: chỉ khi model đã có tín hiệu 18+ (tránh gắn nhầm model sạch)
+if(P&&P._adSoft&&RX_AD_SOFT.test(n))return true;
+// morph type 8 (material) gần tên vùng nhạy cảm
+if(P&&P._adSoft&&P.mo){const m=P.mo.find(x=>x.name===n);if(m&&m.type===8&&/胸|乳|臀|股|陰|裸|肌|body|skin|下体/i.test(n))return true}
+return false}
+function isAdMat(n){const o=SET.ov&&SET.ov['mat:'+n];if(o===1)return true;if(o===0)return false;
+if(RX_X.test(n)||RX_M.test(n))return true;
+if(P&&P._adSoft&&(RX_AD_SOFT.test(n)||/body|skin|肌|裸|下体|股|陰部|秘部/i.test(n)))return true;
+return false}
+// Quét model: đánh dấu soft-adult + gắn cờ morph/material nghi 18+
+function scanAdultSignals(){
+if(!P||!P.mo)return{morphs:0,mats:0,soft:false};
+let mh=0,ms=0,xh=0,auto=0;
+P.mo.forEach((m,i)=>{if(RX_M.test(m.name))mh++;else if(RX_AD_SOFT.test(m.name))ms++});
+(P.mt||[]).forEach(m=>{if(RX_X.test(m.name)||RX_M.test(m.name))xh++;else if(RX_AD_SOFT.test(m.name))xh++});
+// soft bật khi có ≥1 tín hiệu cứng, hoặc ≥2 soft
+P._adSoft=mh>=1||xh>=1||ms>=2;
+// Tự gắn override mềm cho morph rõ ràng nếu user chưa chỉnh tay
+if(P._adSoft){SET.ov=SET.ov||{};P.mo.forEach(m=>{
+if(SET.ov[m.name]!==undefined)return;
+if(RX_M.test(m.name)||(RX_AD_SOFT.test(m.name)&&mh+xh>=1)){/* chỉ dùng isAd runtime, không ghi SET.ov để user vẫn Bỏ 18+ được */auto++}
+})}
+P._adStat={morphHard:mh,morphSoft:ms,matHit:xh,auto};
+return{morphs:mh+ms,mats:xh,soft:!!P._adSoft,auto}}
+
 function lbl(s,n){s.textContent=vn(n);s.title=n;let t=0,f=0;
+
 s.addEventListener('pointerdown',()=>{f=0;clearTimeout(t);t=setTimeout(()=>{f=1;const x=prompt('Đặt tên gọn bằng tiếng Việt (để trống = dùng tên tự dịch)\nTên gốc: '+n,(SET.rn&&SET.rn[n])||vn(n));if(x===null)return;SET.rn=SET.rn||{};const y=x.trim().slice(0,40);if(y)SET.rn[n]=y;else delete SET.rn[n];saveSet();show()},650)});
 ['pointerup','pointerleave','pointercancel'].forEach(e=>s.addEventListener(e,()=>clearTimeout(t)));
 s.addEventListener('click',e=>{if(f){f=0;e.stopImmediatePropagation();e.preventDefault()}},true)}
@@ -253,6 +282,9 @@ w.addEventListener('pointerdown',e=>{if(e.target===w&&o.cancel!==null)fin({ok:fa
 document.body.append(w);setTimeout(()=>{try{(inp||ck||bo).focus()}catch(e){}},30)})}
 const vnConfirm=(msg,ok)=>vnDlg({title:'Xác nhận',msg,ok:ok||'Đồng ý'}).then(r=>!!r.ok);
 let UNL=false;
+// Lưu trạng thái đã mở khóa 18+ (xuyên suốt đến khi user tự khóa lại)
+function saveUnl(on){try{if(on)localStorage.setItem('vnc_unl','1');else localStorage.removeItem('vnc_unl')}catch(e){}}
+function loadUnl(){try{return localStorage.getItem('vnc_unl')==='1'}catch(e){return false}}
 function k18Lock(){try{const o=JSON.parse(sessionStorage.getItem('vnc_k18')||'{}');return o.until>Date.now()?Math.ceil((o.until-Date.now())/1000):0}catch(e){return 0}}
 function k18Fail(){try{const o=JSON.parse(sessionStorage.getItem('vnc_k18')||'{}');o.n=(o.n|0)+1;if(o.n>=5){o.until=Date.now()+30000*Math.pow(2,Math.min(4,o.n-5));}sessionStorage.setItem('vnc_k18',JSON.stringify(o))}catch(e){}}
 function k18Ok(){try{sessionStorage.removeItem('vnc_k18')}catch(e){}}
@@ -260,16 +292,19 @@ const kh18=()=>/^[0-9a-f]{64}$/.test(SET.k18h||'')?SET.k18h:K18;
 function chk18(v){const t=k18Lock();if(t)return'Nhập sai nhiều lần. Thử lại sau '+t+' giây.';if(!v)return'Hãy nhập khóa.';if(sha256('vnc18:'+v)===kh18()){k18Ok();return''}k18Fail();const t2=k18Lock();return t2?'Sai khóa. Tạm khóa '+t2+' giây.':'Sai khóa.'}
 let _alT=0;const AL_OPT=[0,5,10,30];
 function alReset(){clearTimeout(_alT);const m=SET.alk|0;if(ADULT&&m>0)_alT=setTimeout(relock18,m*60000)}
-function relock18(){clearTimeout(_alT);UNL=false;const d=document.getElementById('vdlg');if(d)d.remove();if(ADULT)_setAdult(false);hint('Đã khóa lại nội dung 18+')}
+function relock18(){clearTimeout(_alT);UNL=false;saveUnl(false);const d=document.getElementById('vdlg');if(d)d.remove();if(ADULT)_setAdult(false);hint('Đã khóa lại nội dung 18+ (lần sau sẽ hỏi khóa lại)')}
 ['pointerdown','keydown','wheel'].forEach(e=>document.addEventListener(e,()=>{if(ADULT)alReset()},{passive:true,capture:true}));
 function changeKey18(){if(!UNL)return;vnDlg({title:'Đổi khóa 18+',msg:'Nhập khóa hiện tại.',input:{type:'password',numeric:1,max:12,ph:'Khóa hiện tại'},ok:'Tiếp',validate:chk18}).then(r=>{if(!r.ok)return;
 return vnDlg({title:'Khóa mới',msg:'Chọn khóa mới gồm 4 đến 12 chữ số.',input:{type:'password',numeric:1,max:12,ph:'Khóa mới'},ok:'Tiếp',validate:v=>v.length<4?'Khóa cần ít nhất 4 chữ số.':''}).then(n=>{if(!n.ok)return;
 return vnDlg({title:'Nhập lại khóa mới',input:{type:'password',numeric:1,max:12,ph:'Nhập lại'},ok:'Đổi khóa',validate:v=>v===n.value?'':'Hai lần nhập chưa giống nhau.'}).then(c=>{if(!c.ok)return;SET.k18h=sha256('vnc18:'+n.value);saveSet();hint('Đã đổi khóa 18+')})})})}
 function askKey18(){if(UNL)return Promise.resolve(true);
-return vnDlg({title:'Nội dung 18+ cần khóa mở',msg:'Chỉ dành cho người đủ 18 tuổi. Nhập khóa để mở. Mỗi lần mở lại app sẽ phải nhập lại.',check:'Tôi xác nhận mình đủ 18 tuổi.',input:{type:'password',numeric:1,max:12,ph:'Nhập khóa'},ok:'Mở khóa',
-validate:chk18}).then(r=>{if(r.ok){UNL=true;alReset()}return !!r.ok})}
+return vnDlg({title:'Nội dung 18+ cần khóa mở',msg:'Chỉ dành cho người đủ 18 tuổi. Nhập khóa để mở — sẽ được nhớ trên máy này đến khi bạn bấm Khóa lại hoặc tắt 18+.',check:'Tôi xác nhận mình đủ 18 tuổi.',input:{type:'password',numeric:1,max:12,ph:'Nhập khóa'},ok:'Mở khóa',
+validate:chk18}).then(r=>{if(r.ok){UNL=true;saveUnl(true);alReset()}return !!r.ok})}
+// Khôi phục trạng thái đã mở khóa từ lần trước (cùng máy / trình duyệt)
+if(loadUnl())UNL=true;
 const enter=a=>{ADULT=a;$('#b18').classList.toggle('on',a);$('#gate').style.display='none';restoreSession()};
 $('#g18').onclick=()=>setAdult(true).then(ok=>{if(ok)enter(true)});$('#gsafe').onclick=()=>enter(false);
+
 $('#gx').onclick=()=>{try{window.close()}catch(e){}location.href='about:blank'};
 $('#bhide').onclick=()=>cover.style.display='flex';
 /* ---------- PMX parser ---------- */
@@ -325,7 +360,8 @@ if(rb.some(r=>r.sh>2||r.ty>2||r.bi>=nb||!(r.mass>=0)||!okn(r.sz)||!okn(r.ps)||!o
 catch(e){rb=[];jt=[]}
 return{sd,ver,pos,nor,uv,si,sw,idx,tex,mt,bn,mo,rb,jt}}
 /* ---------- toon + outline ---------- */
-const TMAX0=(/Android|iPhone|iPad|Mobi/i.test(navigator.userAgent)||(navigator.deviceMemory&&navigator.deviceMemory<=4))?1024:2048;let TMAX=TMAX0;
+const TMAX0=(/Android|iPhone|iPad|Mobi/i.test(navigator.userAgent)||(navigator.deviceMemory&&navigator.deviceMemory<=4))?1024:(navigator.deviceMemory&&navigator.deviceMemory>=8)?4096:2048;let TMAX=TMAX0;
+
 let TOON=true,OUTI=1;const OUTM=[0,1,2.2];
 const GMS=(()=>{const a=new THREE.DataTexture(new Uint8Array([95,175,235,255]),4,1,THREE.LuminanceFormat);a.minFilter=a.magFilter=THREE.NearestFilter;a.needsUpdate=true;
 const r=new Uint8Array(64);for(let i=0;i<64;i++)r[i]=Math.round(95+160*i/63);const b=new THREE.DataTexture(r,64,1,THREE.LuminanceFormat);b.minFilter=b.magFilter=THREE.LinearFilter;b.needsUpdate=true;return[a,b]})();
@@ -380,7 +416,9 @@ R.outputEncoding=THREE.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=TH
 const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,1,.1,2000);
 /* Bridge for 3DMigoto body apply */
 window.__vncScene=sc;
+window.__vncRenderer=R;
 window.__vncGetModels=()=>MS;
+
 window.__vncApply3dmBody=function(srcGroup){
   if(!srcGroup||!MS.length){hint('Chưa có model PMX đang mở. Hãy mở PMX gốc trước.');return false}
   const m=MS[AI>=0?AI:0];
@@ -428,7 +466,9 @@ window.__vncClear3dmBody=function(){
 const AL=new THREE.AmbientLight(0xffffff,.9);sc.add(AL);const dl=new THREE.DirectionalLight(0xffffff,.6);dl.position.set(1,2,3);sc.add(dl);const rim=new THREE.DirectionalLight(0xb8c4ff,.25);rim.position.set(-2,1,-3);sc.add(rim);
 const LITS=[.4,.5,.6,.7,.8,1];let LI=2;function setLit(i){LI=i;const k=LITS[i];AL.intensity=.9*k;dl.intensity=.6*k;rim.intensity=.25*k;const b=document.getElementById('blit');if(b)b.textContent='Sáng: '+Math.round(k*100)+'%';dirty=true}
 const tg=new THREE.Vector3(0,10,0);let th=0,ph=1.5,ds=60;
-let cth=0,cph=1.5,cds=60,vth=0,vph=0,lastMv=0,camSnap=3,CSM=true,PHK=1,PHD=.82,dtT=0,dtX=0,dtY=0,lastT=performance.now(),REC=null,recTick=0,recBtnHTML='';const ctg=new THREE.Vector3(0,10,0),SMR=14;
+let cth=0,cph=1.5,cds=60,vth=0,vph=0,lastMv=0,camSnap=3,CSM=true,PHK=1,PHD=.82,dtT=0,dtX=0,dtY=0,lastT=performance.now(),REC=null,recTick=0,recBtnHTML='',SMR=18;const ctg=new THREE.Vector3(0,10,0);
+
+
 const bgc=()=>matchMedia('(prefers-color-scheme:dark)').matches?0x14121a:0xe8e4ee;sc.background=new THREE.Color(bgc());
 function resize(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',resize);resize();
 const ptr=new Map();let pd=0;const cv=$('#cv');
@@ -453,14 +493,42 @@ catch(e){hint('Không chụp được, thử mức thấp hơn')}
 finally{R.setPixelRatio(op);R.setSize(w,h);sc.background=ob;dirty=true}return ok}
 $('#bshot').onclick=shotRun;
 let PRq=Math.min(devicePixelRatio,2),ft=16,fc=0,lt=performance.now(),QI=0;
-function adapt(){const n=performance.now(),dt=n-lt;lt=n;if(QI||dt>250||LD||document.hidden||REC){fc=0;return}ft=ft*.95+dt*.05;if(++fc<90)return;fc=0;
-if(ft>27&&PRq>.75){PRq=Math.max(.75,PRq-.25);R.setPixelRatio(PRq);R.setSize(innerWidth,innerHeight);ft=16}}
+function adapt(){const n=performance.now(),dt=n-lt;lt=n;if(INSPECT||QI||dt>250||LD||document.hidden||REC){fc=0;return}ft=ft*.95+dt*.05;if(++fc<90)return;fc=0;
+if(ft>30&&PRq>.75){PRq=Math.max(.75,PRq-.25);R.setPixelRatio(PRq);R.setSize(innerWidth,innerHeight);ft=16}}
+/* ---------- Chế độ Soi (Inspect) ---------- */
+let INSPECT=false,_inspSave=null;
+function toggleInspect(on){
+if(on===undefined)on=!INSPECT;
+if(on===INSPECT)return;
+if(on){
+_inspSave={QI,fov:cam.fov,ds,th,ph,tg:tg.clone(),CSM,nopn:document.body.classList.contains('nopn'),SMR};
+setQ(4,true);// Cực cao
+cam.fov=Math.min(cam.fov,28);cam.updateProjectionMatrix();
+// Zoom sát hơn một chút theo chiều cao model
+let y0=1e9,y1=-1e9;if(P&&base&&base.length>3){for(let i=1;i<base.length;i+=3){y0=Math.min(y0,base[i]);y1=Math.max(y1,base[i])}ds=Math.max(cam.near*2,(y1-y0)*1.15)}
+CSM=true;SMR=24;$('#bcs').classList.add('on');$('#bcs').textContent='Cam mượt';
+document.body.classList.add('nopn');$('#bpanel').classList.remove('on');
+INSPECT=true;hint('🔍 Soi: Cực cao · FOV hẹp · UI ẩn · camera mượt. Bấm lại để thoát');
+}else{
+if(_inspSave){setQ(_inspSave.QI,true);cam.fov=_inspSave.fov;cam.updateProjectionMatrix();ds=_inspSave.ds;th=_inspSave.th;ph=_inspSave.ph;tg.copy(_inspSave.tg);
+CSM=_inspSave.CSM;SMR=_inspSave.SMR;$('#bcs').classList.toggle('on',CSM);$('#bcs').textContent=CSM?'Cam mượt':'Cam nhanh';
+if(!_inspSave.nopn){document.body.classList.remove('nopn');$('#bpanel').classList.add('on')}
+_inspSave=null}
+INSPECT=false;hint('Đã thoát chế độ Soi');
+}
+
+dirty=true;if(P)show()}
+
+
 /* ---------- cài đặt, chất lượng, panel kéo được ---------- */
 const SET=(()=>{try{return JSON.parse(localStorage.getItem('pmxset')||'{}')||{}}catch(e){return{}}})();
 function saveSet(){SET.toon=TOON;SET.out=OUTI;SET.sdef=SDEFON;SET.auto=auto;SET.q=QI;SET.rb=RBON;try{localStorage.setItem('pmxset',JSON.stringify(SET))}catch(e){}}
-const QL=[['Tự động',0,0],['Thấp',.75,512],['Vừa',1,1024],['Cao',Math.min(devicePixelRatio,2),2048]];
+const QL=[['Tự động',0,0],['Thấp',.75,512],['Vừa',1,1024],['Cao',Math.min(devicePixelRatio,2),2048],['Cực cao',Math.min(devicePixelRatio,3),4096]];
 function setQ(i,quiet){QI=i;const q=QL[i];TMAX=q[2]||TMAX0;PRq=i?q[1]:Math.min(devicePixelRatio,2);ft=16;fc=0;R.setPixelRatio(PRq);R.setSize(innerWidth,innerHeight);
-$('#bq').textContent='Chất lượng: '+q[0];if(!quiet){const nd=MS.some(needTex);hint('Chất lượng: '+q[0]+(i?'':' (tự giảm khi lag)')+(nd?' – đang nạp lại texture...':' – texture áp dụng khi nạp model sau'));if(nd)reloadTex()}saveSet()}
+$('#bq').textContent='Chất lượng: '+q[0];if(!quiet){const nd=MS.some(needTex);hint('Chất lượng: '+q[0]+(i?'':' (tự giảm khi lag)')+(nd?' – đang nạp lại texture...':' – texture áp dụng khi nạp model sau'));if(nd)reloadTex();else applyAniso()}saveSet()}
+function applyAniso(){const maxA=R.capabilities.getMaxAnisotropy()||1;const a=QI>=4?maxA:QI>=3?Math.min(8,maxA):QI>=2?Math.min(4,maxA):1;
+for(const m of MS){(m.mats||[]).forEach(mat=>{if(mat.map){mat.map.anisotropy=a;mat.map.needsUpdate=true}if(mat.userData&&mat.userData.sp){mat.userData.sp.anisotropy=a;mat.userData.sp.needsUpdate=true}});if(m._3dmBody)m._3dmBody.traverse(o=>{if(o.isMesh&&o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(mt=>{if(mt.map){mt.map.anisotropy=a;mt.map.needsUpdate=true}})}})}}
+
 const needTex=m=>!!(m&&m.P&&!m.P.fx&&m.P.tmax&&m.P.tmax!==TMAX&&m.LF&&!m.P.anim);
 let RLD=0;
 async function reloadTex(){if(RLD||LD)return;RLD=1;let n=0;
@@ -505,8 +573,26 @@ if(!m[k]&&Object.keys(m).length>=40)delete m[Object.keys(m)[0]];
 return m[k]=m[k]||{}}
 function aSnap(ids){return ids.map(i=>+(+W[i]).toFixed(3))}
 function hInit(ids){const k=ids.join(),h=P._h=P._h||{s:[],i:-1};if(h.k!==k||h.i<0){h.k=k;h.s=[aSnap(ids)];h.i=0}return h}
-function hPush(ids){const h=hInit(ids),c=aSnap(ids);if(h.s[h.i].join()==c.join())return;h.s.length=h.i+1;h.s.push(c);if(h.s.length>60)h.s.shift();h.i=h.s.length-1}
+function hPush(ids){const h=hInit(ids),c=aSnap(ids);if(h.s[h.i].join()==c.join())return;h.s.length=h.i+1;h.s.push(c);if(h.s.length>60)h.s.shift();h.i=h.s.length-1;mHistPush()}
 function hGo(ids,d){const h=hInit(ids),n=h.i+d;if(n<0||n>=h.s.length)return;h.i=n;ids.forEach((id,k)=>W[id]=h.s[n][k]);dirty=true;show()}
+/* Lịch sử toàn cục: morph W + ẩn/hiện material (trang phục / 18+ / biểu cảm) */
+const MHIST=[];let MH_I=-1;
+function mHistSnap(){if(!P||!W||!P.userVis)return null;return{W:Array.from(W,(v)=>+v.toFixed(3)),V:P.userVis.slice()}}
+function mHistPush(){if(!P||P.fx)return;const s=mHistSnap();if(!s)return;
+const last=MH_I>=0?MHIST[MH_I]:null;
+if(last&&last.W.join()===s.W.join()&&last.V.join()===s.V.join())return;
+MHIST.length=MH_I+1;MHIST.push(s);if(MHIST.length>40){MHIST.shift()}MH_I=MHIST.length-1}
+function mHistGo(d){if(!P||!W){hint('Chưa có model');return}
+const n=MH_I+d;if(n<0||n>=MHIST.length){hint(d<0?'Không còn bước hoàn tác':'Không còn bước làm lại');return}
+MH_I=n;const s=MHIST[MH_I];if(s.W.length===W.length)for(let i=0;i<W.length;i++)W[i]=s.W[i];
+if(P.userVis&&s.V.length===P.userVis.length)for(let i=0;i<s.V.length;i++)P.userVis[i]=s.V[i];
+dirty=true;hint(d<0?'↶ Đã hoàn tác':'↷ Đã làm lại');show()}
+function mHistBar(parent){
+const bar=document.createElement('div');bar.className='r';bar.style.cssText='flex-wrap:wrap;gap:8px;padding:4px 0';
+const u=document.createElement('button');u.textContent='↶ Hoàn tác';u.style.cssText='min-height:40px;padding:8px 14px;font-size:14px';u.disabled=MH_I<=0;u.onclick=()=>mHistGo(-1);
+const r=document.createElement('button');r.textContent='↷ Làm lại';r.style.cssText='min-height:40px;padding:8px 14px;font-size:14px';r.disabled=MH_I<0||MH_I>=MHIST.length-1;r.onclick=()=>mHistGo(1);
+bar.append(u,r);parent.append(bar)}
+
 function comboExport(ap){if(!Object.keys(ap).length){hint('Chưa có combo để xuất');return}
 const b=new Blob([JSON.stringify({v:1,model:MK(),combos:ap},null,1)],{type:'application/json'}),a=document.createElement('a');
 a.href=URL.createObjectURL(b);a.download='combo-'+MK().replace(/[^\w.\-]+/g,'_').slice(0,40)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);hint('Đã xuất '+Object.keys(ap).length+' combo')}
@@ -521,13 +607,18 @@ ap[nm.slice(0,30)]=o;n++}
 saveSet();hint(n?'Đã nhập '+n+' combo':'Không có combo hợp lệ');show()}catch(e){hint('File không đúng định dạng combo')}};f.click()}
 /* ---------- tab 18+ dễ dùng ---------- */
 function adultUI(L,q){
-const mk=(tx,fn,on)=>{const b=document.createElement('button');b.textContent=tx;b.onclick=fn;if(on)b.className='on';return b};
+const mk=(tx,fn,on)=>{const b=document.createElement('button');b.textContent=tx;b.onclick=fn;if(on)b.className='on';b.style.cssText='min-height:42px;padding:8px 12px;font-size:14px';return b};
 const ids=[];P.mo.forEach((m,i)=>{if(cat(i)=='adult')ids.push(i)});
 const pins=SET.pin=SET.pin||[],ap=apOf(),onlyOn=!!SET.aon,h=hInit(ids),ab=P._ab=P._ab||{};
 if(ab.k!==ids.join()){ab.A=ab.B=null;ab.k=ids.join()}
-const bar=document.createElement('div');bar.className='r';bar.style.flexWrap='wrap';
-const bar2=document.createElement('div');bar2.className='r';bar2.style.flexWrap='wrap';
-const un=mk('↶',()=>hGo(ids,-1)),re=mk('↷',()=>hGo(ids,1));un.title='Hoàn tác';re.title='Làm lại';un.disabled=h.i<=0;re.disabled=h.i>=h.s.length-1;
+// Thống kê tự nhận 18+
+if(P&&P._adStat){const st=P._adStat,info=document.createElement('div');info.style.cssText='font-size:12px;opacity:.75;padding:4px 0 6px';
+info.textContent='Tự nhận: '+ids.length+' morph 18+ · cứng '+st.morphHard+' · mềm '+st.morphSoft+' · material '+st.matHit+(P._adSoft?' · heuristic bật':'');
+L.append(info)}
+mHistBar(L);
+const bar=document.createElement('div');bar.className='r';bar.style.cssText='flex-wrap:wrap;gap:8px';
+const bar2=document.createElement('div');bar2.className='r';bar2.style.cssText='flex-wrap:wrap;gap:8px';
+const un=mk('↶',()=>hGo(ids,-1)),re=mk('↷',()=>hGo(ids,1));un.title='Hoàn tác nhóm 18+';re.title='Làm lại';un.disabled=h.i<=0;re.disabled=h.i>=h.s.length-1;
 const gs=sl=>{const b=mk(sl+(ab[sl]?' ✓':''),()=>{if(ab[sl]){ids.forEach((id,k)=>W[id]=ab[sl][k]);dirty=true;hPush(ids);show()}else{ab[sl]=aSnap(ids);hint('Đã lưu trạng thái hiện tại vào '+sl);show()}},!!ab[sl]);
 b.title=ab[sl]?'Bấm để chuyển sang trạng thái '+sl:'Bấm để lưu trạng thái hiện tại vào '+sl;return b};
 bar.append(un,re,mk('Đặt lại',()=>{ids.forEach(i=>W[i]=0);dirty=true;hPush(ids);show()}),
@@ -537,11 +628,15 @@ bar2.append(mk('Lưu combo',()=>{const nm=(prompt('Tên combo?')||'').trim().sli
 const o={};ids.forEach(i=>{if(W[i]>.001)o[P.mo[i].name]=+(+W[i]).toFixed(2)});ap[nm]=o;saveSet();show()}),
 mk('Xuất',()=>comboExport(ap)),mk('Nhập',()=>comboImport(ap)),
 mk('Tự che: '+(SET.acv===false?'tắt':'bật'),()=>{SET.acv=SET.acv===false;saveSet();show()},SET.acv!==false));
-const bar3=document.createElement('div');bar3.className='r';bar3.style.flexWrap='wrap';
+const bar3=document.createElement('div');bar3.className='r';bar3.style.cssText='flex-wrap:wrap;gap:8px';
 const alm=SET.alk|0;
 bar3.append(mk('🔒 Khóa lại',relock18),mk('Tự khóa: '+(alm?alm+' phút':'tắt'),()=>{SET.alk=AL_OPT[(AL_OPT.indexOf(alm)+1)%AL_OPT.length];saveSet();alReset();show()},!!alm),
-mk('Chỉ ★: '+(SET.afv?'bật':'tắt'),()=>{SET.afv=!SET.afv;saveSet();show()},!!SET.afv),mk('Đổi khóa',changeKey18));
+mk('Chỉ ★: '+(SET.afv?'bật':'tắt'),()=>{SET.afv=!SET.afv;saveSet();show()},!!SET.afv),mk('Đổi khóa',changeKey18),
+mk(INSPECT?'🔍 Đang soi':'🔍 Soi',()=>toggleInspect(),INSPECT));
+
 L.append(bar,bar2,bar3);
+
+
 const names=Object.keys(ap);
 if(names.length){const pr=document.createElement('div');pr.className='r';pr.style.flexWrap='wrap';
 names.forEach(n=>{const g=document.createElement('span');g.style.cssText='flex:none;display:inline-flex;gap:2px';
@@ -550,8 +645,8 @@ mk('×',()=>{vnConfirm('Xóa combo "'+n+'"?','Xóa').then(y=>{if(y){delete ap[n]
 let list=ids.filter(i=>(!q||hit(P.mo[i].name,q))&&(!SET.afv||pins.includes(P.mo[i].name))&&(!onlyOn||W[i]>.001||pins.includes(P.mo[i].name)));
 list.sort((a,b)=>(pins.includes(P.mo[b].name)?1:0)-(pins.includes(P.mo[a].name)?1:0));
 if(!list.length){const e=document.createElement('div');e.style.cssText='font-size:13px;opacity:.7;padding:6px 0';e.textContent=ids.length?(SET.afv?'Chưa có mục ★ nào. Bấm ☆ ở mục bạn thích, hoặc tắt "Chỉ ★".':'Không có mục nào khớp.'):'Model này không có morph 18+.';L.append(e);return}
-list.forEach(i=>{const nm=P.mo[i].name,pn=pins.includes(nm),r=document.createElement('div');r.className='r';
-const st=document.createElement('button');st.textContent=pn?'★':'☆';st.style.cssText='flex:none;padding:2px 6px';
+list.forEach(i=>{const nm=P.mo[i].name,pn=pins.includes(nm),r=document.createElement('div');r.className='r';r.style.cssText='min-height:48px;padding:6px 0;gap:10px';
+const st=document.createElement('button');st.textContent=pn?'★':'☆';st.style.cssText='flex:none;padding:8px 12px;min-height:40px;font-size:16px';
 st.onclick=()=>{const k=pins.indexOf(nm);if(k>=0)pins.splice(k,1);else if(pins.length<100)pins.push(nm);saveSet();show()};
 const s=document.createElement('span');lbl(s,nm);s.style.cssText='flex:0 0 36%;cursor:pointer';
 const g=document.createElement('input');g.type='range';g.min=0;g.max=1;g.step=.01;g.value=W[i];
@@ -559,10 +654,13 @@ const v=document.createElement('span');v.style.cssText='flex:0 0 32px;text-align
 g.oninput=()=>{W[i]=+g.value;v.textContent=(+g.value).toFixed(2);dirty=true};g.onchange=()=>hPush(ids);
 s.onclick=()=>{W[i]=W[i]>.001?0:1;g.value=W[i];v.textContent=(+W[i]).toFixed(2);dirty=true;hPush(ids)};
 r.append(st,s,g,v,mv18(nm));L.append(r)})}
-function setAdult(a){if(!a){_setAdult(false);return Promise.resolve(true)}if(UNL){_setAdult(true);return Promise.resolve(true)}return askKey18().then(ok=>{if(ok)_setAdult(true);else hint('Chưa mở khóa, nội dung 18+ vẫn ẩn');return ok})}
+function setAdult(a){if(!a){UNL=false;saveUnl(false);_setAdult(false);return Promise.resolve(true)}if(UNL){_setAdult(true);return Promise.resolve(true)}return askKey18().then(ok=>{if(ok)_setAdult(true);else hint('Chưa mở khóa, nội dung 18+ vẫn ẩn');return ok})}
 function _setAdult(a){ADULT=a;if(a)alReset();else clearTimeout(_alT);$('#b18').classList.toggle('on',a);
-for(const m of MS){if(!m.P||m.P.fx)continue;m.P.mt.forEach((x,i)=>{if(RX_X.test(x.name))m.P.userVis[i]=a});
+
+for(const m of MS){if(!m.P||m.P.fx)continue;m.P.mt.forEach((x,i)=>{if(isAdMat(x.name))m.P.userVis[i]=a});
 if(!a&&m.W)m.P.mo.forEach((x,i)=>{if(isAd(x.name))m.W[i]=0});m.dirty=true}
+
+
 dirty=true;if(!a&&tab=='adult')tab='face';if(P)buildUI();hint(a?'Đã bật nội dung 18+':'Đã chuyển sang chế độ an toàn')}
 $('#b18').onclick=()=>{if(ADULT)setAdult(false);else setAdult(true)};
 if(SET.lit>=0&&SET.lit<LITS.length)LI=SET.lit|0;setLit(LI);
@@ -630,7 +728,8 @@ bmn.onclick=()=>{mn.hidden=!mn.hidden;bmn.classList.toggle('on',!mn.hidden)};
 document.addEventListener('pointerdown',e=>{if(!mn.hidden&&!mn.contains(e.target)&&!bmn.contains(e.target)){mn.hidden=true;bmn.classList.remove('on')}})})();
 (function loop(){requestAnimationFrame(loop);adapt();const _t=performance.now(),dt=Math.min(.05,Math.max(.001,(_t-lastT)/1000));lastT=_t;PHK=Math.min(2,dt*60);RBDT=dt;PHD=Math.pow(.82,PHK);if(auto)th+=.3*dt;
 if(CSM&&!ptr.size&&(vth||vph)){th+=vth*dt;ph=Math.min(3,Math.max(.2,ph+vph*dt));const d=Math.exp(-dt*4.5);vth*=d;vph*=d;if(Math.abs(vth)<.02&&Math.abs(vph)<.02)vth=vph=0}
-ds=Math.min(cam.far*.6,Math.max(cam.near*3,ds));
+ds=Math.min(cam.far*.6,Math.max(cam.near*1.5,ds));
+
 if(camSnap>0||!CSM){if(camSnap>0)camSnap--;cth=th;cph=ph;cds=ds;ctg.copy(tg)}else{const k=1-Math.exp(-dt*SMR);cth+=(th-cth)*k;cph+=(ph-cph)*k;cds+=(ds-cds)*k;ctg.lerp(tg,k)}
 cam.position.set(ctg.x+cds*Math.sin(cph)*Math.sin(cth),ctg.y+cds*Math.cos(cph),ctg.z+cds*Math.sin(cph)*Math.cos(cth));cam.up.set(0,1,0);if(window.RDY&&rl)cam.up.applyAxisAngle(ctg.clone().sub(cam.position).normalize(),rl);cam.lookAt(ctg);
 if(window.RDY){tickAnim();if(!LD)forAll(i=>{if(dirty){dirty=false;apply();if(i==AI&&autoScan){clearTimeout(scT);scT=setTimeout(()=>stretchScan(1),500)}}physics()})}RN();if(window.RDY)drawDots()})();
@@ -689,7 +788,11 @@ const getTex=async i=>{if(i<0)return null;if(i in TC)return TC[i];const n=P.tex[
 const f=F[dir+n]||F[n]||Bn[n.split('/').pop()];if(!f){miss.push(n);return TC[i]=null}
 try{const bm=await createImageBitmap(new Blob([await f.async('uint8array')])),s=Math.min(1,TMAX/Math.max(bm.width,bm.height)),c=document.createElement('canvas');
 c.width=Math.max(1,bm.width*s|0);c.height=Math.max(1,bm.height*s|0);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);bm.close&&bm.close();
-const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;return TC[i]=t}catch(e){miss.push(n);return TC[i]=null}};
+const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;
+t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;
+const maxA=R.capabilities.getMaxAnisotropy()||1;t.anisotropy=QI>=4?maxA:QI>=3?Math.min(8,maxA):QI>=2?Math.min(4,maxA):1;
+return TC[i]=t}catch(e){miss.push(n);return TC[i]=null}};
+
 
 const TT={};
 const getToon=async i=>{if(i==null||i<0||i>=P.tex.length)return null;if(i in TT)return TT[i];const n=P.tex[i].toLowerCase().replace(/\\/g,'/');
@@ -711,7 +814,9 @@ for(let i=0;i<P.mt.length;i++){const m=P.mt[i];msg.textContent='Đang dựng v�
 const tt=await getToon(m.tn),spT=(m.sp>=0&&(m.sm==1||m.sm==2))?await getTex(m.sp):null;if(spT)spT.wrapS=spT.wrapT=THREE.ClampToEdgeWrapping;const mm=new THREE.MeshToonMaterial({gradientMap:gmFor(tt),color:new THREE.Color(m.d[0],m.d[1],m.d[2]),map:await getTex(m.t),transparent:true,opacity:m.d[3],alphaTest:.03,side:(m.fl&1)?THREE.DoubleSide:THREE.FrontSide});
 mm.skinning=true;mm.userData.tt=tt;mm.userData.sp=spT;{const SDF=!!P.sd,SPU={value:spT||DUM},SM0=spT?m.sm:0,SMU={value:SPHON?SM0:0};P.smu.push([SMU,SM0]);
 mm.onBeforeCompile=s=>{s.uniforms.rimK=RU;s.uniforms.sphMap=SPU;s.uniforms.sphMode=SMU;s.fragmentShader='uniform float rimK;uniform sampler2D sphMap;uniform float sphMode;\n'+s.fragmentShader.replace('#include <encodings_fragment>',SPHG+RIMG+'\n#include <encodings_fragment>');if(SDF&&SDEFON)s.vertexShader=sdefSrc(s.vertexShader)};
-mm.customProgramCacheKey=()=>(SDF?(SDEFON?'sdef':'nosdef'):'plain')+'rimsph'}mats.push(mm);geo.addGroup(st,m.n,i);st+=m.n;P.userVis.push(!(!ADULT&&RX_X.test(m.name)))}
+mm.customProgramCacheKey=()=>(SDF?(SDEFON?'sdef':'nosdef'):'plain')+'rimsph'}mats.push(mm);geo.addGroup(st,m.n,i);st+=m.n;P.userVis.push(!(!ADULT&&isAdMat(m.name)))}
+
+
 mesh=new THREE.SkinnedMesh(geo,mats);mesh.frustumCulled=false;sc.add(mesh);
 bones=P.bn.map(b=>new THREE.Bone());rest=[];
 P.bn.forEach((b,i)=>{const pp=b.par>=0?P.bn[b.par].pos:[0,0,0];bones[i].position.set(b.pos[0]-pp[0],b.pos[1]-pp[1],b.pos[2]-pp[2]);rest.push(bones[i].position.clone());(b.par>=0?bones[b.par]:mesh).add(bones[i])});
@@ -719,7 +824,11 @@ mesh.updateMatrixWorld(true);mesh.bind(new THREE.Skeleton(bones),mesh.matrixWorl
 let y0=1e9,y1=-1e9;for(let i=1;i<base.length;i+=3){y0=Math.min(y0,base[i]);y1=Math.max(y1,base[i])}
 tg.set(0,(y0+y1)/2,0);ds=(y1-y0)*1.9;th=0;ph=1.5;
 W=new Float32Array(P.mo.length);PR={};ORD=mkOrd(P.bn);
-dirty=true;commitM(file.name);buildUI();TM.ready=performance.now()-TM0|0;window.perfReport&&window.perfReport(file.name,TM);msg.textContent=miss.length?'Thiếu '+miss.length+' texture (model vẫn dùng được).':'';
+dirty=true;const ad=scanAdultSignals();MHIST.length=0;MH_I=-1;mHistPush();commitM(file.name);buildUI();TM.ready=performance.now()-TM0|0;window.perfReport&&window.perfReport(file.name,TM);
+if(ad&&ad.soft)hint('Đã nhận diện ~'+(ad.morphs||0)+' morph / '+(ad.mats||0)+' material nghi 18+');
+
+msg.textContent=miss.length?'Thiếu '+miss.length+' texture (model vẫn dùng được).':(ad.morphs||ad.mats?'Có dấu hiệu 18+: ~'+(ad.morphs|0)+' morph, '+(ad.mats|0)+' vật liệu.':'');
+
 setTimeout(()=>{if(!miss.length)msg.textContent=''},50);$('#bload').title='Đổi file';if(PEND){const pk2=PEND;PEND=null;await applyPack(pk2)}
 }catch(e){failLoad(e)}}
 /* ---------- morph apply ---------- */
@@ -764,32 +873,66 @@ document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.d
 const L=$('#list'),q=$('#q').value.toLowerCase();L.innerHTML='';
 if(tab=='adult'){const n=document.createElement('div');n.textContent='Cảnh báo: nội dung 18+ – chỉ cho người đủ 18 tuổi. Có nút "Che" để che màn hình nhanh.';n.style.cssText='color:#d33;font-size:12px;padding:4px 0';L.append(n);adultUI(L,q);return}
 if(tab=='models'){modelsUI(L);return}if(tab=='lib'){libUI(L);return}if(tab=='edit'){editUI(L);return}if(tab=='free'){freeUI(L);return}
-if(tab=='cloth')clothUI(L);if(tab=='pose')poseUI(L);
+if(tab=='cloth'){clothUI(L);return}if(tab=='pose'){poseUI(L);return}
+
 if(tab=='mat'&&P.fx){const bar=document.createElement('div');bar.className='r';bar.style.flexWrap='wrap';
 const CL=/cloth|dress|skirt|shirt|top|bra|pant|under|sock|stock|shoe|boot|glove|sleeve|jacket|coat|sweater|vest|tie|collar|ribbon|衣|裙|褲|裤|袜|襪|鞋|靴|胸罩|胖次|手套|袖|披肩|シャツ|スカート|下着/i;
 const setC=v=>{P.mt.forEach((m,i)=>{if(CL.test(m.name))P.userVis[i]=v});dirty=true;show()};
 const b1=document.createElement('button');b1.textContent='Mặc đủ';b1.onclick=()=>{P.userVis.fill(true);dirty=true;show()};bar.append(b1);
 if(ADULT){const b2=document.createElement('button');b2.textContent='Ẩn quần áo (theo tên)';b2.onclick=()=>setC(false);bar.append(b2)}
 L.append(bar)}
-if(tab=='mat'){P.mt.forEach((m,i)=>{if(!ADULT&&RX_X.test(m.name))return;if(q&&!hit(m.name,q))return;
-const r=document.createElement('label');r.className='r';const c=document.createElement('input');c.type='checkbox';c.checked=P.userVis[i];
-c.onchange=()=>{P.userVis[i]=c.checked;dirty=true};r.append(c,(RX_X.test(m.name)?'[18+] ':'')+vn(m.name));L.append(r)});return}
+if(tab=='mat'){P.mt.forEach((m,i)=>{const adM=isAdMat(m.name);if(!ADULT&&adM)return;if(q&&!hit(m.name,q))return;
+
+const r=document.createElement('label');r.className='r';r.style.minHeight='40px';const c=document.createElement('input');c.type='checkbox';c.checked=P.userVis[i];
+c.onchange=()=>{P.userVis[i]=c.checked;dirty=true;hint((c.checked?'Hiện':'Ẩn')+' vật liệu: '+vn(m.name))};r.append(c,(adM?'[18+] ':'')+vn(m.name));L.append(r)});return}
+
 P.mo.forEach((m,i)=>{if(cat(i)!=tab||(q&&!hit(m.name,q)))return;
 const r=document.createElement('div');r.className='r';const s=document.createElement('span');lbl(s,m.name);
 const g=document.createElement('input');g.type='range';g.min=0;g.max=1;g.step=.01;g.value=W[i];
 g.oninput=()=>{W[i]=+g.value;dirty=true};r.append(s,g,mv18(m.name));L.append(r)})}
-const CG=[['Tay áo & phụ kiện tay','袖-*'],['Găng tay','手套-*'],['Trang sức ngực','胸飾1-*,胸飾2-*'],['Áo trong','衣1-*'],['Váy / áo ngoài','衣2-*'],['Áo lót / áo ngực (胸罩)','胸罩-*',1],['Khăn choàng','披肩-*'],['Trang sức cổ','首飾1-*,首飾2-*'],['Quần lót (胖次)','胖次-*',1],['Phụ kiện chân','腿飾-*'],['Bốt','靴-*']];
+// Nhóm trang phục: pattern cứng + từ khóa tự quét (tiếng Trung/Nhật/Anh)
+const CG_SEED=[['Tay áo & phụ kiện tay','袖-*,袖,*sleeve*,*arm*cover*'],['Găng tay','手套-*,手套,*glove*'],['Trang sức ngực','胸飾*,*chest*deco*,*breast*acc*'],['Áo trong','衣1-*,*inner*,*undershirt*'],['Váy / áo ngoài','衣2-*,*dress*,*skirt*,*outer*,*jacket*,*coat*'],['Áo lót / áo ngực','胸罩-*,胸罩,*bra*,*lingerie*',1],['Khăn choàng','披肩-*,披肩,*shawl*,*cape*,*scarf*'],['Trang sức cổ','首飾*,*neck*,*choker*,*collar*'],['Quần lót','胖次-*,胖次,*panty*,*panties*,*underwear*',1],['Phụ kiện chân','腿飾*,*leg*acc*,*garter*'],['Bốt / giày','靴-*,靴,*boot*,*shoe*,*heel*'],['Tất / vớ','*sock*,*stocking*,*tights*,絲襪*,袜*,襪*'],['Tóc phụ / nơ','*ribbon*,*bow*,*hair*acc*,发饰*,髮飾*']];
+const CLOTH_KW=/袖|手套|胸飾|衣[12]?|胸罩|披肩|首飾|胖次|腿飾|靴|裙|袜|襪|絲襪|裤|褲|鞋|shirt|skirt|dress|cloth|bra|panty|glove|boot|shoe|sock|stocking|jacket|coat|sleeve|underwear|lingerie|ribbon|choker|collar|cape|shawl/i;
 const mi=n=>P.mo.findIndex(m=>m.name==n);
-function hideN(s){s.split(',').forEach(n=>{const i=mi(n);if(i>=0)W[i]=1})}
-function preset(k){W.fill(0);P.mt.forEach((m,i)=>P.userVis[i]=!(!ADULT&&RX_X.test(m.name)));
-if(k=='under')hideN('袖-*,手套-*,胸飾1-*,胸飾2-*,衣2-*,披肩-*,首飾1-*,首飾2-*,腿飾-*,靴-*');
-if(k=='nude'){CG.forEach(g=>hideN(g[1]));P.mt.forEach((m,i)=>{if(/絲襪|高跟鞋/.test(m.name))P.userVis[i]=false})}
-dirty=true;show()}
+function matchMorph(pat){const p=pat.trim();if(!p)return[];if(!p.includes('*')){const i=mi(p);return i>=0?[i]:[]}
+const re=new RegExp('^'+p.replace(/[.+?^${}()|[\]\\]/g,'\\$&').replace(/\*/g,'.*')+'$','i');
+const out=[];P.mo.forEach((m,i)=>{if(re.test(m.name))out.push(i)});return out}
+function hideN(s){s.split(',').forEach(n=>{matchMorph(n).forEach(i=>{W[i]=1})})}
+// Tự quét nhóm trang phục từ morph type=8 + tên có từ khóa
+function detectClothGroups(){
+const used=new Set();const groups=[];
+CG_SEED.forEach(([label,pats,ad])=>{const ids=[];String(pats).split(',').forEach(p=>matchMorph(p.trim()).forEach(i=>{if(!used.has(i)){used.add(i);ids.push(i)}}));
+if(ids.length)groups.push({label,ids,ad:!!ad})});
+// Morph type 8 hoặc tên khớp từ khóa mà chưa vào nhóm nào → nhóm "Khác"
+const extra=[];P.mo.forEach((m,i)=>{if(used.has(i))return;if(m.type===8||CLOTH_KW.test(m.name)){used.add(i);extra.push(i)}});
+if(extra.length)groups.push({label:'Khác (tự nhận)',ids:extra,ad:false});
+return groups}
+function preset(k){mHistPush();W.fill(0);P.mt.forEach((m,i)=>P.userVis[i]=!(!ADULT&&isAdMat(m.name)));
+const G=detectClothGroups();
+if(k==='outer'){// Cởi lớp ngoài: ẩn váy/áo ngoài, phụ kiện, giữ áo trong + đồ lót
+G.forEach(g=>{if(/váy|áo ngoài|khăn|trang sức|bốt|giày|tay áo|găng|phụ kiện|outer|dress|jacket|coat|glove|boot|shoe|shawl|cape/i.test(g.label))g.ids.forEach(i=>{W[i]=1})})}
+if(k==='under'){G.forEach(g=>{if(!/áo lót|quần lót|bra|panty|underwear|lingerie/i.test(g.label))g.ids.forEach(i=>{W[i]=1})})}
+if(k==='nude'){G.forEach(g=>g.ids.forEach(i=>{W[i]=1}));P.mt.forEach((m,i)=>{if(/絲襪|高跟鞋|sock|stocking|boot|shoe|heel/i.test(m.name))P.userVis[i]=false})}
+mHistPush();dirty=true;const label={all:'Mặc đủ',outer:'Cởi lớp ngoài',under:'Chỉ đồ lót',nude:'Nude'}[k]||k;hint('Trang phục: '+label);show()}
 function clothUI(L){
-const bar=document.createElement('div');bar.className='r';
-[['Mặc đủ','all'],...(ADULT?[['Đồ lót','under'],['Nude','nude']]:[])].forEach(([n,k])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>preset(k);bar.append(b)});L.append(bar);
-CG.forEach(([n,ms,ad])=>{if(ad&&!ADULT)return;const r=document.createElement('label');r.className='r';const c=document.createElement('input');c.type='checkbox';const i0=mi(ms.split(',')[0]);c.checked=i0<0||!W[i0];
-c.onchange=()=>{ms.split(',').forEach(x=>{const i=mi(x);if(i>=0)W[i]=c.checked?0:1});dirty=true};r.append(c,n);L.append(r)})}
+mHistBar(L);
+const bar=document.createElement('div');bar.className='r';bar.style.cssText='flex-wrap:wrap;gap:8px;padding:4px 0 8px';
+const acts=[['Mặc đủ','all'],['Cởi ngoài','outer'],...(ADULT?[['Đồ lót','under'],['Nude','nude']]:[])];
+acts.forEach(([n,k])=>{const b=document.createElement('button');b.textContent=n;b.style.cssText='min-height:44px;padding:10px 14px;font-size:15px';b.onclick=()=>preset(k);bar.append(b)});
+const bi=document.createElement('button');bi.textContent=INSPECT?'🔍 Đang soi':'🔍 Soi';bi.style.cssText='min-height:44px;padding:10px 14px;font-size:15px';if(INSPECT)bi.className='on';bi.onclick=()=>toggleInspect();bar.append(bi);
+L.append(bar);
+
+const G=detectClothGroups();
+if(!G.length){const e=document.createElement('div');e.style.cssText='font-size:13px;opacity:.7;padding:8px 0';e.textContent='Không thấy morph trang phục (type 8 hoặc tên có từ khóa quần áo). Thử tab Vật liệu để ẩn/hiện mesh.';L.append(e);return}
+G.forEach(g=>{if(g.ad&&!ADULT)return;const r=document.createElement('label');r.className='r';r.style.cssText='min-height:48px;padding:8px 0;gap:14px';
+const c=document.createElement('input');c.type='checkbox';c.checked=g.ids.every(i=>!W[i]);c.style.cssText='width:24px;height:24px;flex:none';
+c.onchange=()=>{mHistPush();g.ids.forEach(i=>{W[i]=c.checked?0:1});mHistPush();dirty=true;hint((c.checked?'Hiện':'Ẩn')+' '+g.label);show()};
+const sp=document.createElement('span');sp.textContent=g.label+(g.ids.length>1?' ('+g.ids.length+')':'');sp.style.cssText='flex:1;font-size:16px';
+r.append(c,sp);L.append(r)})}
+
+
+
+
 const FB=[['Đầu','頭'],['Cổ','首'],['Thân trên','上半身'],['Thân trên 2','上半身2'],['Hông','下半身'],['Vai trái','左肩'],['Cánh tay trái','左腕'],['Khuỷu trái','左ひじ'],['Cổ tay trái','左手首'],['Vai phải','右肩'],['Cánh tay phải','右腕'],['Khuỷu phải','右ひじ'],['Cổ tay phải','右手首'],['Đùi trái','左足'],['Gối trái','左ひざ'],['Cổ chân trái','左足首'],['Đùi phải','右足'],['Gối phải','右ひざ'],['Cổ chân phải','右足首']];
 function freeUI(L){
 const n=document.createElement('div');n.textContent='Kéo từng trục X/Y/Z (độ) để tự tạo dáng. Pose có sẵn của model nằm ở tab Tư thế và tab 18+.';n.style.cssText='font-size:12px;padding:4px 0;opacity:.8';L.append(n);
@@ -798,14 +941,22 @@ const h=document.createElement('div');h.textContent=lab;h.style.cssText='font-we
 ['X','Y','Z'].forEach((ax,j)=>{const r=document.createElement('div');r.className='r';const s=document.createElement('span');s.textContent=ax;s.style.flex='0 0 20px';
 const g=document.createElement('input');g.type='range';g.min=-180;g.max=180;g.step=1;g.value=(PR[k]||[0,0,0])[j];
 g.oninput=()=>{(PR[k]=PR[k]||[0,0,0])[j]=+g.value;dirty=true};r.append(s,g);L.append(r)})})}
-$('#breset').onclick=()=>{if(!P)return;PR={};P.ik={};W.fill(0);P.mt.forEach((m,i)=>P.userVis[i]=!(!ADULT&&RX_X.test(m.name)));dirty=true;show()};
+$('#breset').onclick=()=>{if(!P)return;mHistPush();PR={};P.ik={};W.fill(0);P.mt.forEach((m,i)=>P.userVis[i]=!(!ADULT&&isAdMat(m.name)));mHistPush();dirty=true;show()};
+
+
 /* ---------- MMD-style tools ---------- */
 let rotMode=false,selB=-1,allB=false,mv=0;
 /* ---------- Hoàn tác (Ctrl+Z) + kiểm tra méo ---------- */
 const HIST=[];
 function ckpt(){if(!P||P.fx||!P.anim&&!Object.keys(PR).length)return;let st;try{st=JSON.stringify({PR,anim:P.anim||null})}catch(e){return}if(st.length>3e6)return;const last=HIST[HIST.length-1];if(last&&last.m===P&&last.s===st)return;HIST.push({m:P,s:st});let tot=0;for(let i=HIST.length-1;i>=0;i--){tot+=HIST[i].s.length;if(tot>3e7||HIST.length-i>25){HIST.splice(0,i+1);break}}}
-function undoLast(){for(let i=HIST.length-1;i>=0;i--){const h=HIST[i];if(h.m!==P)continue;HIST.splice(i,1);const o=JSON.parse(h.s);PR=o.PR||{};P.anim=o.anim;lastI=-1;dirty=true;show();hint('Đã hoàn tác');return}hint('Không còn gì để hoàn tác cho model này')}
+function undoLast(){// Ưu tiên hoàn tác morph/trang phục nếu đang ở tab liên quan
+if(tab==='cloth'||tab==='adult'||tab==='face'||tab==='pose'){if(MH_I>0){mHistGo(-1);return}}
+for(let i=HIST.length-1;i>=0;i--){const h=HIST[i];if(h.m!==P)continue;HIST.splice(i,1);const o=JSON.parse(h.s);PR=o.PR||{};P.anim=o.anim;lastI=-1;dirty=true;show();hint('Đã hoàn tác tư thế');return}
+if(MH_I>0){mHistGo(-1);return}
+hint('Không còn gì để hoàn tác cho model này')}
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()=='z'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();undoLast()}});
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()=='z'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();mHistGo(1)}});
+
 function boneCheck(L){if(!P||P.fx||!geo||!base)return;apply();
 const pos=geo.attributes.position.array,nv=base.length/3,si=P.si,sw=P.sw;let y0=1e9,y1=-1e9;for(let i=1;i<base.length;i+=3){y0=Math.min(y0,base[i]);y1=Math.max(y1,base[i])}
 const thr=(y1-y0)*.12,cnt={};let bad=0;
@@ -834,10 +985,12 @@ window.vnmodApplyLight=vnmodApplyLight;
 /* Reset toàn bộ về trạng thái lúc mở file: morph, tư thế, IK, ẩn/hiện vật liệu, camera, và dựng lại vật lý.
    Không đổi cài đặt chung (chất lượng, màu, chế độ) và không khôi phục được morph/vật liệu bằng Ctrl+Z. */
 function resetAll(){if(!P||P.fx||!base){hint('Hãy mở model PMX trước');return}
-  ckpt();PR={};P.ik={};W.fill(0);
-  P.mt.forEach((m,i)=>P.userVis[i]=!(!ADULT&&RX_X.test(m.name)));
+  ckpt();mHistPush();PR={};P.ik={};W.fill(0);
+  P.mt.forEach((m,i)=>P.userVis[i]=!(!ADULT&&isAdMat(m.name)));mHistPush();
+
   let y0=1e9,y1=-1e9;for(let i=1;i<base.length;i+=3){y0=Math.min(y0,base[i]);y1=Math.max(y1,base[i])}
   tg.set(0,(y0+y1)/2,0);ds=(y1-y0)*1.9;th=0;ph=1.5;rl=0;vth=vph=0;
+
   if(RBON){const b=document.getElementById('brb');if(b){b.click();setTimeout(()=>{if(!RBON)b.click()},400)}}
   dirty=true;show();hint('Đã đặt lại toàn bộ về lúc mở file')}
 window.vnmodResetAll=resetAll;
@@ -1306,7 +1459,11 @@ msg.textContent='Đang đọc model + texture...';
 await pipe(src,mkTar(n=>n.endsWith('/asset')&&need.has(n.split('/')[0]),(n,d)=>{if(d)D[n.split('/')[0]]=d}));
 const fbx=new THREE.FBXLoader().parse(D[g].buffer,''),ms=[];fbx.traverse(o=>{if(o.isMesh)ms.push(o)});
 const TX={},tex=async id=>{if(!id||!D[id])return null;if(TX[id])return TX[id];try{const bm=await createImageBitmap(new Blob([D[id]])),s=Math.min(1,TMAX/Math.max(bm.width,bm.height)),c=document.createElement('canvas');
-c.width=Math.max(1,bm.width*s|0);c.height=Math.max(1,bm.height*s|0);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);bm.close&&bm.close();const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;return TX[id]=t}catch(e){return null}};
+c.width=Math.max(1,bm.width*s|0);c.height=Math.max(1,bm.height*s|0);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);bm.close&&bm.close();const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;
+t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;
+const maxA=R.capabilities.getMaxAnisotropy()||1;t.anisotropy=QI>=4?maxA:QI>=3?Math.min(8,maxA):QI>=2?Math.min(4,maxA):1;
+return TX[id]=t}catch(e){return null}};
+
 for(const me of ms){me.frustumCulled=false;for(const m of [].concat(me.material)){const t=await tex(MT[m.name]);if(t){m.map=t;m.color.set(0xffffff)}m.side=THREE.DoubleSide;m.alphaTest=.3;m.skinning=!!me.isSkinnedMesh;m.morphTargets=true;m.needsUpdate=true}}
 const bl=[];ms.forEach(me=>me.skeleton&&me.skeleton.bones.forEach(b=>{if(!bl.includes(b))bl.push(b)}));
 const MM={};ms.forEach(me=>{const d=me.morphTargetDictionary;if(d)for(const n in d)(MM[n]=MM[n]||[]).push([me,d[n]])});
