@@ -109,6 +109,11 @@
 #migoto .actions{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 #migoto .log{white-space:pre-wrap;font:11px ui-monospace,monospace;max-height:180px;overflow:auto;color:#cbd5e1}
 #migoto .src{display:flex;gap:6px;margin-bottom:8px}
+#migoto .runtime-card{border:1px solid #475569;background:#0b1220;border-radius:12px;padding:11px;margin:10px 0}
+#migoto .runtime-card h3{font-size:13px;margin:0 0 8px;color:#e9ddff}
+#migoto .runtime-card .runtime-state{font-weight:700;margin-bottom:6px}
+#migoto .runtime-card .runtime-report{font:11px/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#cbd5e1;max-height:220px;overflow:auto}
+#migoto .runtime-card button{min-height:42px}
 #migoto #mg-x{position:fixed;top:max(8px,env(safe-area-inset-top));right:8px;z-index:101;width:44px;height:44px;padding:0;font-size:22px;line-height:1;background:#6651b8;border-color:#8b78df}
 #migoto .mh{padding-right:60px;min-height:52px}
 @media(max-width:900px),(pointer:coarse){
@@ -125,7 +130,7 @@
     root.id = 'migoto';
     root.innerHTML = `
 <header class="mh">
-  <strong>3DMigoto · v57 · HSR / Genshin</strong>
+  <strong>3DMigoto · v60 · Android Runtime / HSR / Genshin</strong>
   <button id="mg-close">Đóng</button>
 </header>
 <button id="mg-x" aria-label="Đóng" title="Đóng">✕</button>
@@ -159,6 +164,12 @@
     <div class="actions" id="mg-inimenu" style="display:none"></div>
     <div class="muted" id="mg-variant"></div>
     <div class="stat" id="mg-stats">Chưa có dữ liệu.\n\nHỗ trợ HSR + Genshin:\n• Nạp ZIP mod nude → tự nhận char + menu phím\n• Gợi ý link tải dump Gốc khớp\n• Tái dựng full màu → Áp vào PMX</div>
+    <section class="runtime-card" aria-label="Chẩn đoán runtime Android">
+      <h3>ANDROID RUNTIME · 3DMIGOTO COMPATIBILITY</h3>
+      <div class="runtime-state" id="mg-runtime-state">Chưa kiểm tra môi trường</div>
+      <div class="actions"><button id="mg-runtime-check" class="primary">Chẩn đoán runtime</button></div>
+      <div class="runtime-report" id="mg-runtime-report">Phân tích khả năng chạy trên Android, WebGL/WebAssembly và cấu trúc package. Không tự nạp DLL hoặc can thiệp tiến trình game.</div>
+    </section>
     <div class="muted">Face ưu tiên Gốc · Body/Hair ưu tiên Mod. Animation từ PMX.</div>
     <div class="log" id="mg-log"></div>
   </aside>
@@ -199,6 +210,8 @@
     });
     $('#mg-tab-mod').onclick = () => setTab('mod');
     $('#mg-tab-base').onclick = () => setTab('base');
+    const runtimeBtn = $('#mg-runtime-check');
+    if (runtimeBtn) runtimeBtn.onclick = () => runRuntimeDiagnostics();
   }
 
   // Giống merged.ini: $swapvar = $tits + $ass (tits: 0/1, ass: 0/2) → chọn thư mục f000(swapvar+1)
@@ -390,6 +403,38 @@
     }
   }
 
+
+  async function runRuntimeDiagnostics() {
+    const state = $('#mg-runtime-state'), report = $('#mg-runtime-report');
+    const btn = $('#mg-runtime-check');
+    if (!state || !report) return;
+    if (!window.VNCMigotoRuntime || typeof window.VNCMigotoRuntime.analyze !== 'function') {
+      state.textContent = 'Thiếu module chẩn đoán';
+      report.textContent = 'Không tìm thấy migoto-runtime.js. Hãy kiểm tra gói cài đặt.';
+      return;
+    }
+    if (btn) btn.disabled = true;
+    state.textContent = 'Đang kiểm tra…';
+    try {
+      const all = [...filesMod, ...filesBase];
+      const result = await window.VNCMigotoRuntime.analyze(all, {
+        userAgent: navigator.userAgent || '',
+        webgl: !!renderer && !!renderer.getContext(),
+        wasm: typeof WebAssembly !== 'undefined',
+        worker: typeof Worker !== 'undefined',
+        sharedArrayBuffer: typeof SharedArrayBuffer !== 'undefined',
+        webgpu: !!(navigator.gpu),
+        d3d11Bridge: !!(window.__VNC_NATIVE_BRIDGE__ && window.__VNC_NATIVE_BRIDGE__.d3d11)
+      });
+      state.textContent = result.headline;
+      report.textContent = result.lines.join('\n');
+      log('Runtime diagnostics: ' + result.headline);
+    } catch (e) {
+      state.textContent = 'Chẩn đoán gặp lỗi';
+      report.textContent = String(e && e.message || e);
+      log('Runtime diagnostics lỗi: ' + (e && e.message || e));
+    } finally { if (btn) btn.disabled = false; }
+  }
 
   function open() {
     addUI();

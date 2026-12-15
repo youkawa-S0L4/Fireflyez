@@ -39,3 +39,5 @@
 2. `node tests/run-all.js` (cần JSZip; xem `JSZIP_PATH`).
 3. `node tools/bump-version.js`.
 4. Đóng gói và đưa lên GitHub (giữ nguyên cấu trúc thư mục).
+
+- `migoto-runtime.js` — Android runtime capability and dump-package diagnostics.
