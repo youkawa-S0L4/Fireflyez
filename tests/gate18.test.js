@@ -20,11 +20,13 @@ t('b18 không còn confirm()', !/\$\('#b18'\)\.onclick=.*confirm\(/.test(html));
 t('mọi đường bật 18+ qua setAdult', !/\bADULT\s*=\s*true/.test(html.replace(/function _setAdult\(a\)\{ADULT=a;/, '')));
 t('enter(true) chỉ sau khi mở khóa', /#g18'\)\.onclick=\(\)=>setAdult\(true\)\.then/.test(html));
 t('extras chờ mở khóa mới đóng cảnh báo', /setAdult\(true\)\)\.then\(ok => \{ if \(ok\) closeAdultWarn/.test(extras));
-t('khóa không lưu qua lần mở sau', !/localStorage[^;]*(UNL|k18|K18)/.test(html));
+t('mở khóa được nhớ qua localStorage vnc_unl', /localStorage\.setItem\('vnc_unl'/.test(html) && /localStorage\.getItem\('vnc_unl'\)/.test(html));
+t('không lưu khóa dạng chữ vào localStorage', !/localStorage[^;]*3667/.test(html) && !/SET\.k18\s*=/.test(html));
 t('không còn alert()', !/[^.\w]alert\(/.test(html));
 t('có đổi khóa trong app, cần khóa cũ', /function changeKey18\(\)\{if\(!UNL\)return;vnDlg\([\s\S]{0,220}validate:chk18/.test(html));
 t('khóa tùy chỉnh chỉ lưu dạng băm', /SET\.k18h=sha256\('vnc18:'\+n\.value\)/.test(html) && !/SET\.k18=/.test(html));
 t('có tự khóa lại và nút khóa ngay', /function relock18\(\)\{[^}]*UNL=false/.test(html) && /_alT=setTimeout\(relock18/.test(html));
-t('khóa lại thì UNL=false và quay về an toàn', /relock18\(\)\{clearTimeout\(_alT\);UNL=false;[^}]*_setAdult\(false\)/.test(html));
+t('khóa lại thì UNL=false, xóa nhớ, quay an toàn', /relock18\(\)\{clearTimeout\(_alT\);UNL=false;saveUnl\(false\)/.test(html) && /_setAdult\(false\)/.test(html));
+
 console.log(`${pass} kiểm tra đạt, ${fail} lỗi`);
 process.exit(fail ? 1 : 0);
