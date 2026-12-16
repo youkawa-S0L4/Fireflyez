@@ -55,3 +55,6 @@ for (const d of deps) {
 
 console.log('\n' + pass + ' kiểm tra đạt, ' + fail + ' lỗi');
 process.exitCode = fail ? 1 : 0;
+
+{ const fs2=require('fs'),p=require('path'),r=f=>fs2.readFileSync(p.join(__dirname,'..',f),'utf8'),sw=r('sw.js');
+  for(const m of r('index.html').matchAll(/<script src="(https:[^"]+)"/g)) if(!sw.includes("'"+m[1]+"'")){console.error('Thiếu trong cache offline: '+m[1]);process.exit(1)} }

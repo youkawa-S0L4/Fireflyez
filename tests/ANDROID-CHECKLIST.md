@@ -13,7 +13,13 @@ Thiết bị: ____  Trình duyệt: ____  Phiên bản app (vnc-vN): ____
 - [ ] Nút đặt lại đưa camera về vị trí ban đầu.
 - [ ] Bật Toon trong menu ⋯: model đổi kiểu tô, nút trong menu đổi chữ.
 
-## C. Chỉnh tư thế
+## C. Model hoàn chỉnh và trang phục
+- [ ] Tab Model → Kiểm tra cấu trúc model: báo nhóm đầu/mặt, thân/hông, hai tay, hai chân và số đỉnh/mặt/xương/vật liệu.
+- [ ] Tab Trang phục: thử bật/tắt morph quần áo; hoàn tác hoạt động.
+- [ ] Tab Vật liệu: bật/tắt từng vật liệu/mesh, kiểm tra model không mất các phần không được chọn.
+- [ ] ＋ Thêm model: nạp PMX thứ hai, kiểm tra hai model hiển thị song song.
+
+## D. Chỉnh tư thế
 - [ ] Vào tab Tư thế, chọn "Xoay xương", chạm chấm tím, kéo: xương xoay.
 - [ ] Bấm ↶ Hoàn tác: quay lại tư thế trước.
 - [ ] Bấm "Kiểm tra méo": hiện danh sách xương (hoặc thông báo không có đỉnh bị kéo xa).

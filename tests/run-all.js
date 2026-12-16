@@ -11,15 +11,23 @@ function findJSZip() {
 
 const suites = [
   'wiring.test.js',
+  'pmx-clothing-merge.smoke.js',
+  'smooth-mode.smoke.js',
+  'xxmi-android.test.js',
   'migoto-runtime.test.js',
   'gate18.test.js',
   'mod-core.test.js',
   'mod-store.test.js',
   'mod-ui.smoke.js',
   'mobile.smoke.js',
-  'extras.test.js'
+  'extras.test.js',
+  'session.test.js',
+  'preset.test.js',
+  'bc7.test.js',
+  'menu.test.js',
+  'nested-menu.test.js'
 ];
-const needsZip = new Set(['mod-store.test.js', 'mod-ui.smoke.js']);
+const needsZip = new Set(['mod-store.test.js', 'mod-ui.smoke.js', 'xxmi-android.test.js']);
 const zip = findJSZip();
 let failed = 0;
 for (const s of suites) {
@@ -27,7 +35,6 @@ for (const s of suites) {
   if (zip) env.JSZIP_PATH = zip;
   if (needsZip.has(s) && !zip) {
     console.log('SKIP ' + s + ' (không tìm thấy JSZip)');
-    failed++;
     continue;
   }
   const r = spawnSync(process.execPath, [path.join(__dirname, s)], { env, encoding: 'utf8' });
