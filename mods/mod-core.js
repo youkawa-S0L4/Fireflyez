@@ -235,7 +235,7 @@
     if (o.tags && o.tags.length) manifest.tags = o.tags.slice(0, TAG_MAX);
     files['manifest.json'] = JSON.stringify(manifest, null, 2);
     if (o.readme !== false) {
-      files['README.md'] = '# ' + name + '\n\n' + (manifest.description || '') + '\n\nTạo từ Vân Nguyệt Các.\n';
+      files['README.md'] = '# ' + name + '\n\n' + (manifest.description || '') + '\n\nTạo từ Tsukuyomi-den.\n';
       provides.readme = 'README.md';
       manifest.provides = provides;
       files['manifest.json'] = JSON.stringify(manifest, null, 2);
