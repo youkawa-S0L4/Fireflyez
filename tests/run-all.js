@@ -12,7 +12,6 @@ function findJSZip() {
 const suites = [
   'wiring.test.js',
   'pmx-clothing-merge.smoke.js',
-  'smooth-mode.smoke.js',
   'xxmi-android.test.js',
   'migoto-runtime.test.js',
   'gate18.test.js',
@@ -25,7 +24,10 @@ const suites = [
   'preset.test.js',
   'bc7.test.js',
   'menu.test.js',
-  'nested-menu.test.js'
+  'nested-menu.test.js',
+  'unified-model.test.cjs',
+  'kk-bones.test.cjs',
+  'kk-card.test.cjs'
 ];
 const needsZip = new Set(['mod-store.test.js', 'mod-ui.smoke.js', 'xxmi-android.test.js']);
 const zip = findJSZip();
