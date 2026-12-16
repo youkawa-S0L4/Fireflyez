@@ -145,7 +145,7 @@ function buildMenu(ini, cmpAll) {
   return { buttons, footer, press, same, persist: [...(ini.persist || [])] };
 }
 function run(ini, vars) {
-  const draws = [], pos = [], uv = [], hashes = new Set(), cmp = {}, cmpAll = {}, texMap = {}, res = v => ini.res[low(v.replace(/^(ref|copy)\s+/i, '').trim())];
+  const draws = [], pos = [], uv = [], hashes = new Set(), cmp = {}, cmpAll = {}, texMap = {}, texMaps = {}, res = v => ini.res[low(v.replace(/^(ref|copy)\s+/i, '').trim())];
   for (const [n, sec] of Object.entries(ini.sec)) {
     if (!n.startsWith('textureoverride')) continue;
     const c = { label: sec.name.slice(15), first: 0 }; let drew = false;
@@ -167,7 +167,15 @@ function run(ini, vars) {
         else if (k === 'ib' && r) { c.ib = r; hashes.add(c.hash); }
         else if (k === 'vb0' && r) { c.vb0 = r; pos.push(r); }
         else if (k === 'vb1' && r) { if (/texcoord/i.test(r.name)) { c.vb1 = r; uv.push(r); } }
-        else if (k === 'this' && r && /diffuse/i.test(r.name)) texMap[low(c.label.replace(/diffuse\d*$/i, ''))] = r;
+        else if (k === 'this' && r) {
+          const roleMatch = c.label.match(/(diffuse|normalmap|lightmap|glittermap|shinemap|circlemap|glowmap)\d*$/i);
+          if (roleMatch) {
+            const role = ({ diffuse: 'diffuse', normalmap: 'normal', lightmap: 'light', glittermap: 'glitter', shinemap: 'shine', circlemap: 'circle', glowmap: 'glow' })[roleMatch[1].toLowerCase()];
+            const stem = low(c.label.slice(0, roleMatch.index));
+            (texMaps[stem] || (texMaps[stem] = {}))[role] = r;
+            if (role === 'diffuse') texMap[stem] = r;
+          }
+        }
         else if (r && (/diffuse/.test(k) || (/^ps-t[01]$/.test(k) && /diffuse/i.test(r.name)))) c.tex = r;
         else if (k === 'run') { const s = ini.sec[low(v)]; if (s && depth < 8) exec(s.lines, depth + 1); }
         else if (k === 'drawindexed' && c.ib) { const [count, start, off] = v.split(',').map(Number); draws.push({ ...c, count: count || 0, start: start || 0, off: off || 0 }); }
@@ -179,7 +187,7 @@ function run(ini, vars) {
   // Preset = biến được so sánh == với >= 2 giá trị khác nhau để chọn nhóm drawindexed
   const presets = {};
   for (const k in cmp) if (cmp[k].size >= 2 && /^\$(?!cm_|ui_|mouse|menu)/.test(k)) presets[k] = [...cmp[k]].sort((a, b) => a - b);
-  return { draws, pos, uv, hashes, presets, cmpAll, texMap };
+  return { draws, pos, uv, hashes, presets, cmpAll, texMap, texMaps };
 }
 const near = (list, ib, suffix) => list.filter(r => low(ib.name).startsWith(low(r.name).replace(suffix, ''))).sort((a, b) => b.name.length - a.name.length)[0];
 function geometry(pb, ps, tb) {
@@ -247,13 +255,16 @@ async function assemble(files, vars, skip) {
       const all = /r16/i.test(d.ib.format) ? new Uint16Array(ib) : new Uint32Array(ib, 0, ib.byteLength >> 2);
       const cut = Array.from(d.count ? all.subarray(d.start, d.start + d.count) : all, i => i + d.off);
       const stem = low(d.ib.name).replace(/ib$/, ''), diff = file(d.tex) || file(r.texMap[stem]) || texFor(d.ib.name.replace(/ib$/i, ''));
-      // Gộp các lệnh drawindexed cùng IB + texture thành 1 mesh (preset có thể có 5–6 lệnh)
-      const gk = d.label + '|' + ck + '|' + (diff && full(diff));
-      if (!groups.has(gk)) groups.set(gk, { label: d.label, geo, diff, idx: [] });
+      const maps = Object.assign({}, r.texMaps[stem] || {});
+      if (!maps.diffuse && diff) maps.diffuse = diff;
+      // Gộp các lệnh drawindexed cùng IB + bộ texture để giữ đúng material.
+      const mapKey = Object.keys(maps).sort().map(k => k + ':' + (maps[k] && full(maps[k]))).join(',');
+      const gk = d.label + '|' + ck + '|' + (diff && full(diff)) + '|' + mapKey;
+      if (!groups.has(gk)) groups.set(gk, { label: d.label, geo, diff, maps, idx: [] });
       const grp = groups.get(gk); for (const i of cut) grp.idx.push(i);
     }
   }
-  for (const g of groups.values()) push(g.label, g.geo, g.idx, g.diff);
+  for (const g of groups.values()) { const before = parts.length; push(g.label, g.geo, g.idx, g.diff); if (parts.length > before) parts[parts.length - 1].maps = g.maps; }
   // dump gốc dạng txt: <Tên>-vb0=hash.txt và <Tên>-ib=hash.txt
   const vbs = files.filter(f => /-vb0=\w+\.txt$/i.test(f.name)).map(f => ({ f, stem: baseName(f.name).split('-vb0=')[0] }));
   for (const f of files) {

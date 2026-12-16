@@ -666,7 +666,7 @@
           }
           if (variantFolders.size > 1) log('Phát hiện ' + variantFolders.size + ' body-size: ' + [...variantFolders].sort(natCmp).join(', '));
           for (const name of names) {
-            if (/lightmap.*\.dds$/i.test(name)) continue; // không dùng, tiết kiệm RAM
+            // Giữ toàn bộ DDS: LightMap/NormalMap/Glow/Glitter là texture phụ của shader mod.
             const entry = zip.files[name];
             const blob = await entry.async('blob');
             // Keep unique basename; if collision, prefix with parent folder
@@ -1050,10 +1050,37 @@
         geo.setAttribute('normal', new THREE.BufferAttribute(p.nrm, 3));
         if (p.uv) geo.setAttribute('uv', new THREE.BufferAttribute(p.uv, 2));
         geo.setIndex(new THREE.BufferAttribute(p.index, 1));
-        if (p.tex && !texCache.has(p.tex)) texCache.set(p.tex, await loadTexture(p.tex));
-        const map = (p.tex && texCache.get(p.tex)) || null;
+        // Nạp bộ texture theo material từ TextureOverride* trong .ini (Diffuse/Normal/Light/Glow...).
+        const maps = p.maps || {};
+        const texFor = async (f, role) => {
+          if (!f) return null;
+          if (!texCache.has(f)) texCache.set(f, await loadTexture(f));
+          const tex = texCache.get(f) || null;
+          // Color textures are sRGB; normal/light/specular data must remain linear.
+          if (tex && role && role !== 'diffuse' && role !== 'emissive' && THREE.LinearEncoding !== undefined) tex.encoding = THREE.LinearEncoding;
+          if (tex && (role === 'diffuse' || role === 'emissive') && THREE.sRGBEncoding !== undefined) tex.encoding = THREE.sRGBEncoding;
+          return tex;
+        };
+        const map = await texFor(p.tex || maps.diffuse, 'diffuse');
+        const normalMap = await texFor(maps.normal, 'normal');
+        const lightMap = await texFor(maps.light, 'light');
+        const emissiveMap = await texFor(maps.glow, 'emissive');
+        // Shine/Glitter/Circle are XXMI shader masks, not standard roughness/alpha maps.
+        // Keep their resource references instead of applying them to the wrong PBR channel.
         if (map) map.encoding = THREE.sRGBEncoding;
-        const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map, roughness: 0.72, metalness: 0.02, side: THREE.DoubleSide, envMapIntensity: 0.3 }));
+        if (emissiveMap) emissiveMap.encoding = THREE.sRGBEncoding;
+        // LightMap trong XXMI là dữ liệu tuyến tính; UV2 của mesh dùng cùng UV0 khi dump không có UV thứ hai.
+        if (geo.attributes.uv && !geo.attributes.uv2) geo.setAttribute('uv2', geo.attributes.uv);
+        const material = new THREE.MeshStandardMaterial({
+          map, normalMap, lightMap, lightMapIntensity: lightMap ? 0.55 : 1,
+          emissiveMap, emissive: emissiveMap ? new THREE.Color(0xffffff) : new THREE.Color(0x000000),
+          emissiveIntensity: emissiveMap ? 0.12 : 0,
+          roughness: 0.72,
+          metalness: 0.02, side: THREE.DoubleSide, envMapIntensity: 0.3
+        });
+        // Giữ các map đặc thù để có thể bổ sung shader Glitter/Circle chính xác hơn về sau.
+        material.userData.modMaps = { glitter: maps.glitter || null, circle: maps.circle || null, shine: maps.shine || null };
+        const mesh = new THREE.Mesh(geo, material);
         mesh.name = p.name; mesh.userData.part = classifyPart(p.name); mesh.userData.source = p.src; mesh.userData.hash = p.hash;
         root.add(mesh);
       }
