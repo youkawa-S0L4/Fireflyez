@@ -1,4 +1,4 @@
-/* 3DMigoto reconstruction viewer for Vân Nguyệt Các (v44).
+/* 3DMigoto reconstruction viewer for Tsukuyomi-den (v8).
  * A: Dual source merge (Base face + Mod body)
  * B: Apply reconstructed body onto currently open PMX (overlay, keeps animation)
  * Supports classic VB/FMT and HSR Position/Blend/Texcoord.buf + basic DDS.
@@ -151,7 +151,7 @@
     root.id = 'migoto';
     root.innerHTML = `
 <header class="mh">
-  <strong>3DMigoto + XXMI · v70 · Android / HSR / Genshin</strong>
+  <strong>3DMigoto + XXMI · v8 · Android / HSR / Genshin</strong>
   <button id="mg-close">Đóng</button>
 </header>
 <button id="mg-x" aria-label="Đóng" title="Đóng">✕</button>
@@ -163,7 +163,7 @@
       <button class="tab" id="mg-tab-base" data-tab="base">Gốc (Face)</button>
     </div>
     <div class="drop" id="mg-drop">
-      <span id="mg-drop-label">Chọn / thả package <b>Mod</b> (Body/Hair)</span><br>
+      <span id="mg-drop-label">Chọn / thả package <b>Mod</b> (Body/outfit — AhaSkin, nude…)</span><br>
       ZIP hoặc file .buf/.ib/.dds/.vb/.fmt/.ini<br>
       <input id="mg-files" type="file" multiple accept=".zip,.rar,.7z,.vb,.ib,.fmt,.ini,.buf,.dds,.png,.jpg,.jpeg,.tga,.txt">
     </div>
@@ -184,7 +184,7 @@
     </div>
     <div class="actions" id="mg-inimenu" style="display:none"></div>
     <div class="muted" id="mg-variant"></div>
-    <div class="stat" id="mg-stats">Chưa có dữ liệu.\n\nHỗ trợ HSR + Genshin:\n• Nạp ZIP mod nude → tự nhận char + menu phím\n• Gợi ý link tải dump Gốc khớp\n• Tái dựng full màu → Áp vào PMX</div>
+    <div class="stat" id="mg-stats">Chưa có dữ liệu.\n\nFull face + body:\n1) Nạp Mod (body/outfit ZIP)\n2) Nạp Gốc (Face dump) HOẶC mở PMX rồi Áp\n3) Menu icon đổi đồ như XXMI</div>
     <section class="runtime-card" aria-label="Chẩn đoán runtime Android">
       <h3>ANDROID RUNTIME · 3DMIGOTO COMPATIBILITY</h3>
       <div class="runtime-state" id="mg-runtime-state">Chưa kiểm tra môi trường</div>
@@ -196,7 +196,7 @@
   </aside>
 </div>`;
     document.body.append(root);
-    if (window.VNCXXMIAndroid) window.VNCXXMIAndroid.attach(root);
+    try { if (window.VNCXXMIAndroid) window.VNCXXMIAndroid.attach(root); } catch (e) { console.error('XXMI panel:', e); }
     $('#mg-close').onclick = close;
     $('#mg-x').onclick = close;
     addEventListener('keydown', e => { if (e.key === 'Escape' && root.classList.contains('on')) close(); });
@@ -276,7 +276,7 @@
     $('#mg-tab-mod').classList.toggle('on', tab === 'mod');
     $('#mg-tab-base').classList.toggle('on', tab === 'base');
     $('#mg-drop-label').innerHTML = tab === 'mod'
-      ? 'Chọn / thả package <b>Mod</b> (Body/Hair)'
+      ? 'Chọn / thả package <b>Mod</b> (Body/outfit — AhaSkin, nude…)'
       : 'Chọn / thả package <b>Gốc</b> (có Face/Head)';
     updateCounts();
   }
@@ -508,7 +508,7 @@
     const keyVars = new Set(keys.flatMap(k => Object.keys(k.vars).map(v => v.toLowerCase())));
     const menuVars = new Set(gimiMenu ? [...gimiMenu.buttons, ...gimiMenu.footer].flatMap(b => b.vars) : []);
     const presets = Object.entries(gimiPresets).filter(([v]) => !keyVars.has(v) && !menuVars.has(v));
-    box.textContent = keys.length ? 'Menu của mod:' : (presets.length ? '' : 'Mod này không có phím [Key] trong .ini.');
+    box.textContent = (gimiMenu && gimiMenu.buttons && gimiMenu.buttons.length) ? '' : (keys.length ? 'Menu của mod:' : (presets.length ? '' : 'Mod này không có menu/phím [Key] trong .ini — vẫn xem mesh được.'));
     box.style.display = 'flex';
     // Preset chọn bằng chuột trong game (vd $demo_preset = 1/2/3): tool tự dựng nút PRESET tương ứng
     for (const [v, vals] of presets) {
@@ -960,11 +960,70 @@
   }
 
   function classifyPart(name) {
-    const n = name.toLowerCase();
-    if (/face|head|脸|頭|头|face/.test(n)) return 'face';
-    if (/hair|发|髮|髪/.test(n)) return 'hair';
-    if (/body|dress|cloth|body|体|胴|服装/.test(n)) return 'body';
+    const n = (name || '').toLowerCase();
+    if (/face|head|脸|頭|头|瞳|eye|eyebrow|eyelash|mouth|tongue|tooth/.test(n)) return 'face';
+    if (/hair|发|髮|髪|ponytail|twin/.test(n)) return 'hair';
+    if (/body|dress|cloth|skirt|sleeve|靴|boot|leg|arm|胸|体|胴|服装|outfit|underwear|pant|bra|body/.test(n)) return 'body';
     return 'other';
+  }
+  function partStats(root) {
+    const c = { face: 0, hair: 0, body: 0, other: 0, mod: 0, base: 0 };
+    if (!root) return c;
+    root.traverse(o => {
+      if (!o.isMesh) return;
+      const p = o.userData.part || 'other';
+      c[p] = (c[p] || 0) + 1;
+      if (o.userData.source === 'mod') c.mod++;
+      if (o.userData.source === 'base') c.base++;
+    });
+    return c;
+  }
+  function pmxOpen() {
+    try {
+      if (typeof MS !== 'undefined' && MS && MS.length) {
+        const m = MS[typeof AI === 'number' ? AI : 0];
+        return !!(m && m.mesh && m.P && !m.P.fx);
+      }
+    } catch (e) {}
+    return false;
+  }
+  function renderFaceGap(stats) {
+    let box = document.getElementById('mg-facegap');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'mg-facegap';
+      box.style.cssText = 'margin:8px 0;padding:10px;border-radius:10px;border:1px solid #f6c;background:#3a1830ee;font-size:13px;line-height:1.4';
+      const host = document.getElementById('mg-stats');
+      if (host) host.after(box);
+    }
+    const hasFace = stats.face > 0;
+    const hasPmx = pmxOpen();
+    const bigBody = !!(modelRoot && (() => { let n = 0; modelRoot.traverse(o => { if (o.isMesh && o.geometry && o.geometry.attributes.position) n = Math.max(n, o.geometry.attributes.position.count); }); return n > 20000; })());
+    if (hasFace || bigBody) {
+      box.style.borderColor = '#6c8';
+      box.style.background = '#183a28ee';
+      box.innerHTML = (hasFace
+        ? ('<b>Face OK</b> — ' + stats.face + ' mesh mặt · tóc ' + stats.hair + ' · body ' + stats.body)
+        : ('<b>Full body mesh</b> (HSR/XXMI) — đầu/mặt thường nằm trong body + Diffuse.dds. Body parts: ' + stats.body)) +
+        '<br><span style="opacity:.85">Dùng menu icon để đổi đồ như in-game. Cần file .dds trong ZIP để có màu/face.</span>' +
+        (hasPmx ? '<br><button type="button" id="mg-gap-apply" class="pri" style="margin-top:8px;min-height:40px">Áp lên PMX đang mở</button>' : '');
+    } else {
+      box.style.borderColor = '#f6c';
+      box.style.background = '#3a1830ee';
+      box.innerHTML = '<b>Thiếu mesh mặt tách</b> — body-only / chưa nạp Diffuse.' +
+        '<div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">' +
+        '<button type="button" id="mg-gap-base" style="min-height:40px">Nạp dump Gốc (Face) nếu có</button>' +
+        (hasPmx
+          ? '<button type="button" id="mg-gap-apply" class="pri" style="min-height:40px">Áp body lên PMX → full</button>'
+          : '<button type="button" id="mg-gap-pmx" style="min-height:40px">Mở PMX rồi Áp</button>') +
+        '</div>';
+    }
+    const ba = document.getElementById('mg-gap-apply');
+    if (ba) ba.onclick = () => applyToPMX(false);
+    const bb = document.getElementById('mg-gap-base');
+    if (bb) bb.onclick = () => { setTab('base'); log('Chọn tab Gốc (Face) → nạp ZIP/dump face+head+hair của nhân vật.'); };
+    const bp = document.getElementById('mg-gap-pmx');
+    if (bp) bp.onclick = () => { close(); if (typeof hint === 'function') hint('Mở PMX nhân vật (đủ mặt), rồi lại 3DM → Dựng → Áp vào PMX'); };
   }
 
   let gimiVars = {}, gimiKeys = [], gimiState = {}, gimiPresets = {}, gimiMenu = null, gimiRestored = false;
@@ -978,6 +1037,7 @@
       const mod = filesMod.filter(f => !f._variant || f._variant === vs.sel);
       if (!gimiRestored) { gimiRestored = true; restorePersist(); }
       const m = await GIMI.assemble(mod, gimiVars);
+      if (m && m.vars) Object.assign(gimiVars, m.vars);
       // gốc: bỏ phần mod đã thay (trùng hash IB)
       const base = await GIMI.assemble(filesBase, {}, m.hashes);
       m.warn.concat(base.warn).forEach(log);
@@ -993,12 +1053,26 @@
         if (p.tex && !texCache.has(p.tex)) texCache.set(p.tex, await loadTexture(p.tex));
         const map = (p.tex && texCache.get(p.tex)) || null;
         if (map) map.encoding = THREE.sRGBEncoding;
-        const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map, roughness: 0.85, side: THREE.DoubleSide }));
+        const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map, roughness: 0.72, metalness: 0.02, side: THREE.DoubleSide, envMapIntensity: 0.3 }));
         mesh.name = p.name; mesh.userData.part = classifyPart(p.name); mesh.userData.source = p.src; mesh.userData.hash = p.hash;
         root.add(mesh);
       }
       if (modelRoot) { scene.remove(modelRoot); modelRoot.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
       modelRoot = root; scene.add(root);
+      /* Unified Model System – gắn 3DMigoto vào lớp thống nhất */
+      try {
+        if (window.UnifiedModel) {
+          const char = (typeof charInfo === 'object' && charInfo) ? charInfo : null;
+          modelRoot.userData.um = UnifiedModel.from3DMigoto(root, {
+            name: (char && char.name) || '3DMigoto Model',
+            character: char && char.id,
+            game: char && char.game,
+            isAdultHint: true
+          });
+          UnifiedModel.optimizeR18(modelRoot.userData.um);
+          window.__vncLast3dmUM = modelRoot.userData.um;
+        }
+      } catch (ue) { console.warn('UnifiedModel from3DMigoto', ue); }
       if (root.children.length) {
       const box = new THREE.Box3().setFromObject(root), size = box.getSize(new THREE.Vector3());
       root.position.sub(box.getCenter(new THREE.Vector3()));
@@ -1007,9 +1081,13 @@
       if (!opts.keepCam) { camera.position.set(0, d * 0.2, d * 2); camera.lookAt(0, 0, 0); }
       } else log('Mọi phần đang ẩn theo lựa chọn menu.');
       gimiKeys = m.keys; gimiPresets = m.presets || {}; gimiMenu = m.menu || null; renderIniMenu(); renderPartMenu();
-      $('#mg-stats').textContent = 'Mod: ' + m.parts.length + ' phần · Gốc: ' + base.parts.length + ' phần';
+      const st = partStats(root);
+      $('#mg-stats').textContent = 'Mod: ' + m.parts.length + ' · Gốc: ' + base.parts.length +
+        ' · face ' + st.face + ' · tóc ' + st.hair + ' · body ' + st.body;
+      renderFaceGap(st);
       $('#mg-reset').disabled = $('#mg-export').disabled = $('#mg-apply').disabled = false;
       if (applied) applyToPMX(true);
+      else if (st.face === 0 && pmxOpen()) log('Gợi ý: bấm «Áp body lên PMX» để thấy full face + body.');
     } catch (e) {
       $('#mg-stats').textContent = 'Lỗi: ' + (e && e.message || e);
       log('LỖI: ' + (e && e.message || e));
@@ -1060,10 +1138,10 @@
     }
     if (window.__vncApply3dmBody) {
       const ok = window.__vncApply3dmBody(bodyOnly);
-      if (ok) { applied = true; log(silent === true ? 'Đã cập nhật overlay theo body-size.' : 'Đã áp Body+Hair 3DM lên PMX (overlay). Face + xương + VMD vẫn từ PMX gốc.'); }
+      if (ok) { applied = true; log(silent === true ? 'Đã cập nhật overlay theo body-size.' : 'Full: face/xương/VMD từ PMX + body/outfit từ 3DM. Đổi đồ bằng menu 3DM rồi Áp lại nếu cần.'); }
       else log('Áp thất bại — hãy mở PMX gốc trước ở app chính.');
     } else {
-      log('Bridge PMX chưa sẵn sàng. Tải lại trang (v44).');
+      log('Bridge PMX chưa sẵn sàng. Tải lại trang (v8).');
     }
   }
 

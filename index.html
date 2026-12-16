@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>雲月閣 · Vân Nguyệt Các</title>
+<title>月詠殿 · Tsukuyomi-den</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="preload" as="image" href="loading.webp"><meta name="theme-color" content="#e8e4ee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#14121a" media="(prefers-color-scheme: dark)"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Vân Nguyệt">
 <style>
 :root{color-scheme:light dark;--bg:#e8e4ee;--fg:#1d1a24;--pn:#fffffff0;--ac:#7a3fd1;--bd:#0002;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -130,10 +130,10 @@ canvas{-webkit-touch-callout:none}
 </style>
 <style id="linux-mobile-skin">\n/* Linux desktop-inspired shell; presentation only. No application logic changed. */\n:root{color-scheme:dark;--bg:#10141d;--fg:#e5eaf3;--pn:#171e2af2;--pnx:#1c2635fa;--ac:#8b6cf0;--ac2:#a78bfa;--bd:#91a4c02b;--bt:#273449;--bth:#34445d;--sh:0 14px 36px #0008;--rd:10px;--glass:blur(18px) saturate(1.18)}\n:root[data-theme=light]{color-scheme:light;--bg:#e8edf5;--fg:#1c2737;--pn:#f4f7fcf2;--pnx:#fff;--bd:#263b581f;--bt:#e7edf6;--bth:#dbe4f1}\nhtml,body{background:var(--bg);color:var(--fg)}\nbody{background-image:radial-gradient(ellipse at 52% 12%,#283b5b44,transparent 58%),linear-gradient(145deg,#101722,#111827 55%,#17152a)}\n:root[data-theme=light] body{background-image:radial-gradient(ellipse at 52% 12%,#b7c9e844,transparent 58%),linear-gradient(145deg,#e8edf5,#dfe7f2 55%,#e8e3f6)}\nbutton,input[type=text]{border:1px solid var(--bd);border-radius:9px;background:var(--bt);color:var(--fg)}\nbutton{font-weight:550;letter-spacing:.01em}button.on,button.pri{background:linear-gradient(135deg,#9275f6,#6650c9);border:1px solid #b9a9ff55;box-shadow:0 3px 12px #7155d533;color:#fff}\n#top{top:env(safe-area-inset-top,0px);padding:7px 10px;background:#151d2bf2;border:0;border-bottom:1px solid #9fb1d01f;border-radius:0;box-shadow:0 5px 20px #0005;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);gap:6px}\n:root[data-theme=light] #top{background:#f4f7fbed}\n#top button{border-radius:8px;min-height:38px;min-width:38px;background:#263449;border:1px solid #a9bad01f;color:#dbe5f4}\n#top button.pri{background:linear-gradient(135deg,#9275f6,#6650c9)}\n#top button.on{background:#3c326a;border-color:#a78bfa66;color:#eee9ff}\n#ui{background:var(--pn);border:1px solid var(--bd);border-bottom:0;border-radius:14px 14px 0 0;box-shadow:0 -12px 35px #0006;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}\n#grip{height:25px}#grip i{background:#9baec8;width:42px;height:4px}\n#tabs{gap:6px;padding:4px 10px 8px}\n#tabs button{border-radius:8px;background:#273448;border:1px solid #9eb0cc20;padding:7px 12px;color:#d7e0ed}\n#tabs button.on{background:#443875;border-color:#a78bfa77;color:#fff}\n#qrow{padding:0 10px 8px!important}#q{min-height:40px;background:#0e1623;border:1px solid #879bb82e;border-radius:8px;color:var(--fg);font-size:14px}\n#list{padding:4px 12px 14px}#list button{min-height:36px;border-radius:8px}\n.r{padding:7px 0;border-bottom:1px solid var(--bd);gap:10px}.r span{color:#c7d2e3}.r input[type=range]{accent-color:#9b83fa}\n#vbar{padding:5px 10px 8px;border-bottom:1px solid var(--bd)}#vbar button{border-radius:8px;min-height:36px}\n#menu{background:var(--pnx);border:1px solid var(--bd);border-radius:12px;box-shadow:var(--sh);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}\n#menu button{border-radius:8px;background:#273448;color:var(--fg);border:1px solid var(--bd)}#menu h4{color:#a99af5}\n#msg{background:#182334eF;border:1px solid #a9bad02b;color:#dce7f5;border-radius:10px;box-shadow:0 8px 26px #0006}\n.card,#help .hc{background:var(--pnx);border:1px solid var(--bd);border-radius:14px;color:var(--fg)}\n.card h2,#help h3{color:#b5a4ff}\n@media(max-width:700px){\n html,body{font-size:14px}\n #top{height:calc(52px + env(safe-area-inset-top,0px));padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:5px;gap:5px}\n #top button{min-width:40px;min-height:40px;padding:7px 10px}\n #ui{max-height:48dvh;max-height:48vh}\n #tabs{padding:5px 9px 7px;gap:5px}\n #tabs button{min-height:38px;padding:6px 11px;font-size:13px}\n #list{padding:3px 11px calc(12px + env(safe-area-inset-bottom,0px))}\n #list button{min-height:38px}\n #ui .r span{flex-basis:36%;font-size:12px}\n #ui .r input[type=range]{height:30px}\n #grip{height:22px}\n #menu{top:calc(env(safe-area-inset-top,0px) + 54px);max-height:65dvh}\n #menu button{min-height:42px}\n #msg{top:43%;max-width:88vw;font-size:13px}\n}\n@media(max-width:380px){#top{gap:4px;padding-left:6px;padding-right:6px}#top button{min-width:38px;min-height:38px;padding:6px 8px}#ui .r span{flex-basis:33%}}\n@media(orientation:landscape) and (max-height:520px){#ui{width:min(46vw,390px);background:var(--pn);border-radius:12px 0 0 12px}#top{border-radius:0}#tabs{flex-wrap:wrap}}\n@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}\n</style>
 </head><body>
-<div id="splash"><div class="sp-in"><img src="loading.webp" alt="" width="288" height="216"><div class="brand" style="margin:0"><div class="bk">雲月閣</div><div class="bv">Vân Nguyệt Các</div></div><div class="lb"><i></i></div><div class="sp-h">Đang khởi động…</div></div></div>
+<div id="splash"><div class="sp-in"><img src="loading.webp" alt="" width="288" height="216"><div class="brand" style="margin:0"><div class="bk">月詠殿</div><div class="bv">Tsukuyomi-den</div></div><div class="lb"><i></i></div><div class="sp-h">Đang khởi động…</div></div></div>
 <div id="ldr" role="status" aria-live="polite"><img src="loading.webp" alt="" width="288" height="216"><div class="lt"></div><div class="lb"><i></i></div></div>
 <div id="gate" style="display:none"><div class="card">
-<div class="brand"><div class="bk">雲月閣</div><div class="bv">Vân Nguyệt Các</div></div>
+<div class="brand"><div class="bk">月詠殿</div><div class="bv">Tsukuyomi-den</div></div>
 <h2>Cảnh báo nội dung 18+</h2>
 <p>Model này là bản mod của nhân vật game (Honkai) có chứa <b>nội dung người lớn / tình dục rõ ràng</b> (trang phục hở, đồ chơi, trói buộc, biểu cảm và hình thể 18+...).</p>
 <ul><li>Chỉ dành cho người <b>từ đủ 18 tuổi</b>.</li><li>Không mở ở nơi công cộng, trước mặt trẻ em hoặc người không muốn xem.</li><li>Theo readme của tác giả model: cấm đăng lại/ghép lại, cấm dùng trái phép; người dùng tự chịu trách nhiệm.</li><li>Mọi thứ chạy trên máy bạn, file model không bị tải lên đâu cả. Riêng tên các mục (chữ Trung/Nhật) có thể được gửi đi dịch nếu nút "Dịch" đang bật.</li></ul>
@@ -147,7 +147,7 @@ canvas{-webkit-touch-callout:none}
 <canvas id="cv"></canvas>
 <div id="top"><button class="pri" id="bload" title="Mở file" aria-label="Mở file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button><input type="file" id="file" multiple hidden><button id="badd" title="Thêm model" aria-label="Thêm model"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10v6M9 13h6"/></svg></button>
 <button id="bauto" title="Tự xoay model" aria-label="Tự xoay model"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 0-15-6.7L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 15 6.7l3-2.7"/><path d="M21 21v-5h-5"/></svg></button><button id="btoon" class="on">Toon</button><button id="bout" class="on">Viền: mỏng</button><button id="bsdef" class="on">SDEF</button><button id="b18" title="Bật/tắt nội dung 18+">18+</button><button id="bcs" class="on" title="Camera mượt: quán tính khi vuốt, giảm giật">Cam mượt</button><button id="blit" title="Độ sáng ánh sáng (bấm để đổi mức)">Sáng: 60%</button><button id="btr" class="on" title="Tự dịch tên mục sang tiếng Việt (online)">Dịch</button><button id="btl" class="on" title="Giọng dịch: láo (đời thường, kể cả mục 18+) hay chuẩn (sách vở)">Giọng: láo</button><button id="bq">Chất lượng: Tự động</button><button id="bshd">Bóng đổ: tắt</button><button id="bblm">Bloom: tắt</button><button id="brim">Rim: tắt</button><button id="bsph">Sphere: bật</button><button id="btt">Toon PMX: bật</button><button id="bshot" title="Chụp" aria-label="Chụp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button><button id="breset" title="Đặt lại" aria-label="Đặt lại"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button id="bik" title="IK: kéo tay/chân" aria-label="IK: kéo tay/chân"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="19" r="2"/><circle cx="12" cy="11" r="2"/><circle cx="19" cy="5" r="2"/><path d="m6.5 17.5 4-5M13.5 9.5l4-3"/></svg></button><button id="brot" title="Kéo để xoay xương" aria-label="Kéo để xoay xương"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 19 8-8"/><circle cx="4.5" cy="19.5" r="1.8"/><circle cx="13.5" cy="10.5" r="1.8"/><path d="M15 4a7 7 0 0 1 5 5"/><path d="M20 4v5h-5"/></svg></button><button id="bdot" title="Hiện chấm xương" aria-label="Hiện chấm xương"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="2.3" fill="currentColor"/><circle cx="18" cy="9" r="2.3" fill="currentColor"/><circle cx="11" cy="18" r="2.3" fill="currentColor"/></svg></button><button id="bph" class="on" title="Bật/tắt physics tóc, váy" aria-label="Bật/tắt physics tóc, váy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3c-4 3 4 5 0 9s4 5 0 9"/><path d="M16 3c-4 3 4 5 0 9s4 5 0 9"/></svg></button><button id="brb" title="Rigid body + joint (Ammo.js) thay physics lò xo. Nặng (vài MB), máy yếu có thể lag">Rigid: tắt</button><button id="bvmd" title="Nạp chuyển động VMD" aria-label="Nạp chuyển động VMD"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg></button><input type="file" id="vfile" hidden><button id="bcam" title="Nạp VMD camera" aria-label="Nạp VMD camera"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="14" height="10" rx="2"/><path d="m16 11 6-3v8l-6-3z"/></svg></button><input type="file" id="cfile" accept=".vmd" hidden><button id="bsw" title="Đổi model trong file" aria-label="Đổi model trong file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14l-3-3"/><path d="M20 16H6l3 3"/></svg></button><button id="bpanel" class="on" title="Ẩn/hiện bảng điều khiển" aria-label="Ẩn/hiện bảng điều khiển"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 14h18"/></svg></button><button id="bhide" title="Che màn hình" aria-label="Che màn hình"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18"/><path d="M2 12s4-7 10-7c2 0 3.7.7 5.2 1.6M22 12s-4 7-10 7c-2 0-3.7-.7-5.2-1.6"/><circle cx="12" cy="12" r="3"/></svg></button><button id="bfs" title="Toàn màn hình" aria-label="Toàn màn hình"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
-<div id="msg">Chọn file .zip / .7z / .rar (model PMX, gói Unity .unitypackage, hoặc gói chuyển động VMD + camera + nhạc) hoặc kéo thả vào đây.</div>
+<div id="msg"></div>
 <div id="ui" hidden><div id="grip" title="Kéo để đổi cỡ, chạm để thu gọn"><i></i></div><div id="vbar" hidden></div><div id="tabs"></div><div id="qrow" style="padding:0 10px 4px"><input type="text" id="q" placeholder="Tìm..." style="width:100%"></div><div id="list"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -155,6 +155,11 @@ canvas{-webkit-touch-callout:none}
 <script src="bc7.js"></script>
 <script src="gimi.js"></script>
 <script src="skin.js"></script>
+<script src="core/unified-model.js"></script>
+<script src="core/kk-bones.js"></script>
+<script src="core/kk-card.js"></script>
+<script src="core/kk-mesh.js"></script>
+<script src="core/hub-ui.js"></script>
 <script src="3dmigoto.js"></script><script src="xxmi-android.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/inflate.min.js"></script>
@@ -239,13 +244,20 @@ P.mo.forEach((m,i)=>{if(RX_M.test(m.name))mh++;else if(RX_AD_SOFT.test(m.name))m
 (P.mt||[]).forEach(m=>{if(RX_X.test(m.name)||RX_M.test(m.name))xh++;else if(RX_AD_SOFT.test(m.name))xh++});
 // soft bật khi có ≥1 tín hiệu cứng, hoặc ≥2 soft
 P._adSoft=mh>=1||xh>=1||ms>=2;
+// UnifiedModel: bổ sung thống kê R18 đã tối ưu
+if(P._um&&window.UnifiedModel){
+  try{
+    const st=UnifiedModel.optimizeR18(P._um);
+    if(st){P._r18=st;if(st.adultMorphs||st.adultMats)P._adSoft=true}
+  }catch(e){}
+}
 // Tự gắn override mềm cho morph rõ ràng nếu user chưa chỉnh tay
 if(P._adSoft){SET.ov=SET.ov||{};P.mo.forEach(m=>{
 if(SET.ov[m.name]!==undefined)return;
 if(RX_M.test(m.name)||(RX_AD_SOFT.test(m.name)&&mh+xh>=1)){/* chỉ dùng isAd runtime, không ghi SET.ov để user vẫn Bỏ 18+ được */auto++}
 })}
-P._adStat={morphHard:mh,morphSoft:ms,matHit:xh,auto};
-return{morphs:mh+ms,mats:xh,soft:!!P._adSoft,auto}}
+P._adStat={morphHard:mh,morphSoft:ms,matHit:xh,auto,r18:P._r18||null};
+return{morphs:mh+ms,mats:xh,soft:!!P._adSoft,auto,r18:P._r18||null}}
 
 function lbl(s,n){s.textContent=vn(n);s.title=n;let t=0,f=0;
 
@@ -415,7 +427,8 @@ if(sdefF>.5){transformed=sdefM*(transformed-sdefC)+sdefT;}else{
 const sdefSrc=v=>SDEF_HEAD+v.replace('#include <skinnormal_vertex>',SDEF_N).replace('#include <skinning_vertex>',SDEF_P);
 $('#bsdef').onclick=e=>{SDEFON=!SDEFON;e.currentTarget.classList.toggle('on',SDEFON);for(const m of MS)if(m.P&&m.P.sd){(m.mats||[]).forEach(x=>x.needsUpdate=true);((m.mesh&&m.mesh.userData&&m.mesh.userData.om)||[]).forEach(x=>x.needsUpdate=true)}};
 /* ---------- three.js scene ---------- */
-const R=new THREE.WebGLRenderer({canvas:$('#cv'),antialias:true,alpha:true,preserveDrawingBuffer:false});
+const _mob=/Android|iPhone|iPad|Mobi/i.test(navigator.userAgent)||(navigator.deviceMemory&&navigator.deviceMemory<=4);
+const R=new THREE.WebGLRenderer({canvas:$('#cv'),antialias:!_mob,alpha:true,preserveDrawingBuffer:false,powerPreference:_mob?'low-power':'default'});
 R.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();msg.textContent='Trình duyệt vừa mất đồ hoạ (WebGL), đang thử khôi phục...'},false);
 R.domElement.addEventListener('webglcontextrestored',()=>{try{for(const m of MS)(m.mats||[]).forEach(x=>{x.needsUpdate=true});if(mats)mats.forEach(x=>x.needsUpdate=true);dirty=true;msg.textContent='Đã khôi phục đồ hoạ.';setTimeout(()=>{if(msg.textContent.startsWith('Đã khôi phục'))msg.textContent=''},2500)}catch(err){msg.textContent='Đã khôi phục đồ hoạ. Nếu model trắng, hãy mở lại file.'}},false);
 R.outputEncoding=THREE.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.setPixelRatio(Math.min(devicePixelRatio,2));
@@ -499,11 +512,11 @@ cv.toBlob(b=>{if(!b){hint('Ảnh quá lớn, thử mức thấp hơn');return}if
 catch(e){hint('Không chụp được, thử mức thấp hơn')}
 finally{R.setPixelRatio(op);R.setSize(w,h);sc.background=ob;dirty=true}return ok}
 $('#bshot').onclick=shotRun;
-let PRq=Math.min(devicePixelRatio,2),ft=16,fc=0,lt=performance.now(),QI=0;
-function adapt(){const n=performance.now(),dt=n-lt;lt=n;if(INSPECT||dt>250||LD||document.hidden||REC){fc=0;return}ft=ft*.95+dt*.05;if(++fc<90)return;fc=0;
-if(SMOOTH){if(ft>25&&PRq>.65){PRq=Math.max(.65,PRq-.1);R.setPixelRatio(PRq);R.setSize(innerWidth,innerHeight);ft=16}
-else if(ft<17&&PRq<Math.min(devicePixelRatio,1.5)){PRq=Math.min(Math.min(devicePixelRatio,1.5),PRq+.05);R.setPixelRatio(PRq);R.setSize(innerWidth,innerHeight)}return}
-if(QI||ft<=30)return;if(PRq>.75){PRq=Math.max(.75,PRq-.25);R.setPixelRatio(PRq);R.setSize(innerWidth,innerHeight);ft=16}}
+let PRq=Math.min(devicePixelRatio,(/Android|iPhone|iPad|Mobi/i.test(navigator.userAgent)||(navigator.deviceMemory&&navigator.deviceMemory<=4))?1.25:2),ft=16,fc=0,lt=performance.now(),QI=0;
+function adapt(){const n=performance.now(),dt=n-lt;lt=n;if(INSPECT||QI||dt>250||LD||document.hidden||REC){fc=0;return}ft=ft*.92+dt*.08;if(++fc<60)return;fc=0;
+if(ft>28&&PRq>.7){PRq=Math.max(.65,+(PRq-.2).toFixed(2));R.setPixelRatio(PRq);R.setSize(innerWidth,innerHeight);ft=16}
+else if(ft>36&&SHD){SHD=false;shadowSync();const b=document.getElementById('bshd');if(b){b.classList.remove('on');b.textContent='Bóng đổ: tắt'}}
+else if(ft>40&&BLM){BLM=0;SET.blm=0;if(typeof lbS==='function')lbS()}
 /* ---------- Chế độ Soi (Inspect) ---------- */
 let INSPECT=false,_inspSave=null;
 function toggleInspect(on){
@@ -531,7 +544,7 @@ dirty=true;if(P)show()}
 
 /* ---------- cài đặt, chất lượng, panel kéo được ---------- */
 const SET=(()=>{try{return JSON.parse(localStorage.getItem('pmxset')||'{}')||{}}catch(e){return{}}})();
-function saveSet(){SET.toon=TOON;SET.out=OUTI;SET.sdef=SDEFON;SET.auto=auto;SET.q=QI;SET.rb=RBON;SET.smooth=!!SMOOTH;try{localStorage.setItem('pmxset',JSON.stringify(SET))}catch(e){}}
+function saveSet(){SET.toon=TOON;SET.out=OUTI;SET.sdef=SDEFON;SET.auto=auto;SET.q=QI;SET.rb=RBON;try{localStorage.setItem('pmxset',JSON.stringify(SET))}catch(e){}}
 const QL=[['Tự động',0,0],['Thấp',.75,512],['Vừa',1,1024],['Cao',Math.min(devicePixelRatio,2),2048],['Cực cao',Math.min(devicePixelRatio,3),4096]];
 function setQ(i,quiet){QI=i;const q=QL[i];TMAX=q[2]||TMAX0;PRq=i?q[1]:Math.min(devicePixelRatio,2);ft=16;fc=0;R.setPixelRatio(PRq);R.setSize(innerWidth,innerHeight);
 $('#bq').textContent='Chất lượng: '+q[0];if(!quiet){const nd=MS.some(needTex);hint('Chất lượng: '+q[0]+(i?'':' (tự giảm khi lag)')+(nd?' – đang nạp lại texture...':' – texture áp dụng khi nạp model sau'));if(nd)reloadTex();else applyAniso()}saveSet()}
@@ -553,39 +566,6 @@ saveA();if(ai>=0&&MS[ai]){AI=ai;putM(MS[ai]);buildUI();show()}
 if(n)hint('Đã nạp lại texture cho '+n+' model')}
 catch(e){hint('Lỗi nạp lại texture: '+e.message)}
 finally{RLD=0}}
-/* Chế độ mượt: chọn mức đồ hoạ theo cấu hình thiết bị, tắt hiệu ứng đắt và tự hạ DPR khi FPS giảm. */
-let SMOOTH=!!SET.smooth,SMOOTH_SAVED=SET.smoothPrev||null;
-function smoothTier(){
-  const mem=Number(navigator.deviceMemory)||0,cores=Number(navigator.hardwareConcurrency)||0;
-  const mobile=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)||Math.min(innerWidth,innerHeight)<600;
-  if((mem&&mem<=3)||(cores&&cores<=4))return 1;
-  if((mem&&mem<=6)||(cores&&cores<=6)||mobile)return 2;
-  return 3;
-}
-function smoothLabel(){const b=$('#bsmooth');if(b){b.textContent='Chế độ mượt: '+(SMOOTH?'bật':'tắt');b.classList.toggle('on',SMOOTH)}}
-function setSmooth(on,quiet){
-  on=!!on;if(on===SMOOTH){smoothLabel();return}
-  if(on){
-    SMOOTH_SAVED=SMOOTH_SAVED||{q:QI,shd:!!SHD,blm:BLM|0,rim:RIMS.indexOf(RIMU.value),sph:!!SPHON,tt:!!TTON};SET.smoothPrev=SMOOTH_SAVED;
-    SMOOTH=true;const tier=smoothTier();setQ(tier,true);
-    if(SHD)$('#bshd').click();
-    if(BLM){BLM=0;SET.blm=0;if(BLP){BLP.dispose();BLP=null}lbS()}
-    if(RIMU.value>0){RIMU.value=0;SET.rim=0;rimSync();lbS()}
-    if(SPHON){SPHON=false;sphApply();lbT()}
-    if(!quiet)hint('Chế độ mượt bật · cấu hình '+(tier===1?'nhẹ':tier===2?'trung bình':'khá')+' · tự giảm tải khi FPS thấp');
-  }else{
-    SMOOTH=false;
-    if(SMOOTH_SAVED){const v=SMOOTH_SAVED;setQ(v.q,true);
-      if(!!SHD!==v.shd)$('#bshd').click();
-      if(BLM!==v.blm){BLM=v.blm;SET.blm=BLM;if(BLM&&!cmpInit())BLM=0;lbS()}
-      RIMU.value=RIMS[Math.max(0,v.rim)]||0;SET.rim=Math.max(0,v.rim);rimSync();lbS();
-      SPHON=v.sph;sphApply();TTON=v.tt;tonApply();lbT();SMOOTH_SAVED=null;SET.smoothPrev=null;
-    }
-    if(!quiet)hint('Đã tắt chế độ mượt · khôi phục thiết lập đồ hoạ trước đó');
-  }
-  smoothLabel();saveSet();dirty=true;
-}
-
 $('#bq').onclick=()=>setQ((QI+1)%QL.length);
 ['#btoon','#bout','#bsdef','#bauto'].forEach(id=>$(id).addEventListener('click',()=>setTimeout(saveSet,0)));
 const uiEl=$('#ui'),gripEl=$('#grip');
@@ -653,10 +633,15 @@ const mk=(tx,fn,on)=>{const b=document.createElement('button');b.textContent=tx;
 const ids=[];P.mo.forEach((m,i)=>{if(cat(i)=='adult')ids.push(i)});
 const pins=SET.pin=SET.pin||[],ap=apOf(),onlyOn=!!SET.aon,h=hInit(ids),ab=P._ab=P._ab||{};
 if(ab.k!==ids.join()){ab.A=ab.B=null;ab.k=ids.join()}
-// Thống kê tự nhận 18+
+// Thống kê tự nhận 18+ (+ UnifiedModel khi có)
 if(P&&P._adStat){const st=P._adStat,info=document.createElement('div');info.style.cssText='font-size:12px;opacity:.75;padding:4px 0 6px';
-info.textContent='Tự nhận: '+ids.length+' morph 18+ · cứng '+st.morphHard+' · mềm '+st.morphSoft+' · material '+st.matHit+(P._adSoft?' · heuristic bật':'');
-L.append(info)}
+let t='Tự nhận: '+ids.length+' morph 18+ · cứng '+st.morphHard+' · mềm '+st.morphSoft+' · material '+st.matHit+(P._adSoft?' · heuristic bật':'');
+if(P._r18)t+=' · UM: '+P._r18.adultMorphs+' morph / '+P._r18.adultMats+' mat · cloth '+P._r18.clothMorphs+' · body '+P._r18.bodyMorphs;
+info.textContent=t;L.append(info)}
+if(P&&P._um&&P._um.meta){const umi=document.createElement('div');umi.style.cssText='font-size:11px;opacity:.65;padding:0 0 6px';
+const cg=(P._um.meta.clothingGroups||[]).join(', ')||'—';
+umi.textContent='Unified: '+P._um.source+' · '+(P._um.meta.vertexCount||0).toLocaleString()+' đỉnh · '+(P._um.meta.boneCount||0)+' xương · nhóm: '+cg;
+L.append(umi)}
 mHistBar(L);
 const bar=document.createElement('div');bar.className='r';bar.style.cssText='flex-wrap:wrap;gap:8px';
 const bar2=document.createElement('div');bar2.className='r';bar2.style.cssText='flex-wrap:wrap;gap:8px';
@@ -684,18 +669,24 @@ if(names.length){const pr=document.createElement('div');pr.className='r';pr.styl
 names.forEach(n=>{const g=document.createElement('span');g.style.cssText='flex:none;display:inline-flex;gap:2px';
 g.append(mk(n,()=>{ids.forEach(i=>W[i]=0);for(const k in ap[n]){const j=mi(k);if(j>=0)W[j]=ap[n][k]}dirty=true;hPush(ids);show()}),
 mk('×',()=>{vnConfirm('Xóa combo "'+n+'"?','Xóa').then(y=>{if(y){delete ap[n];saveSet();show()}})}));pr.append(g)});L.append(pr)}
+const bar4=document.createElement('div');bar4.className='r';bar4.style.cssText='flex-wrap:wrap;gap:8px;padding:4px 0';
+[['0%','0'],['30%','0.3'],['70%','0.7'],['100%','1']].forEach(([lab,val])=>{
+const b=mk('Cường độ '+lab,()=>{const v=+val;ids.forEach(i=>{W[i]=v});dirty=true;hPush(ids);hint('18+ → '+lab);/* không show() full – chỉ cập nhật range đang hiện */L.querySelectorAll('input[type=range][data-mi]').forEach(g=>{const i=+g.dataset.mi;if(ids.includes(i)){g.value=W[i];const v=g.parentElement&&g.parentElement.querySelector('[data-mv]');if(v)v.textContent=(+W[i]).toFixed(2)}})},false);
+b.style.minWidth='72px';bar4.append(b)});
+L.append(bar4);
 let list=ids.filter(i=>(!q||hit(P.mo[i].name,q))&&(!SET.afv||pins.includes(P.mo[i].name))&&(!onlyOn||W[i]>.001||pins.includes(P.mo[i].name)));
 list.sort((a,b)=>(pins.includes(P.mo[b].name)?1:0)-(pins.includes(P.mo[a].name)?1:0));
 if(!list.length){const e=document.createElement('div');e.style.cssText='font-size:13px;opacity:.7;padding:6px 0';e.textContent=ids.length?(SET.afv?'Chưa có mục ★ nào. Bấm ☆ ở mục bạn thích, hoặc tắt "Chỉ ★".':'Không có mục nào khớp.'):'Model này không có morph 18+.';L.append(e);return}
-list.forEach(i=>{const nm=P.mo[i].name,pn=pins.includes(nm),r=document.createElement('div');r.className='r';r.style.cssText='min-height:48px;padding:6px 0;gap:10px';
+const LIM=SET._adShowAll?9999:48;let shown=Math.min(list.length,LIM);
+list.slice(0,shown).forEach(i=>{const nm=P.mo[i].name,pn=pins.includes(nm),r=document.createElement('div');r.className='r';r.style.cssText='min-height:48px;padding:6px 0;gap:10px';
 const st=document.createElement('button');st.textContent=pn?'★':'☆';st.style.cssText='flex:none;padding:8px 12px;min-height:40px;font-size:16px';
 st.onclick=()=>{const k=pins.indexOf(nm);if(k>=0)pins.splice(k,1);else if(pins.length<100)pins.push(nm);saveSet();show()};
 const s=document.createElement('span');lbl(s,nm);s.style.cssText='flex:0 0 36%;cursor:pointer';
-const g=document.createElement('input');g.type='range';g.min=0;g.max=1;g.step=.01;g.value=W[i];
-const v=document.createElement('span');v.style.cssText='flex:0 0 32px;text-align:right;font-size:12px;opacity:.7';v.textContent=(+W[i]).toFixed(2);
+const g=document.createElement('input');g.type='range';g.min=0;g.max=1;g.step=.01;g.value=W[i];g.dataset.mi=i;
+const v=document.createElement('span');v.style.cssText='flex:0 0 32px;text-align:right;font-size:12px;opacity:.7';v.dataset.mv=1;v.textContent=(+W[i]).toFixed(2);
 g.oninput=()=>{W[i]=+g.value;v.textContent=(+g.value).toFixed(2);dirty=true};g.onchange=()=>hPush(ids);
 s.onclick=()=>{W[i]=W[i]>.001?0:1;g.value=W[i];v.textContent=(+W[i]).toFixed(2);dirty=true;hPush(ids)};
-r.append(st,s,g,v,mv18(nm));L.append(r)})}
+r.append(st,s,g,v,mv18(nm));L.append(r)});if(list.length>shown){const more=document.createElement('button');more.textContent='Hiện thêm '+(list.length-shown)+' mục 18+…';more.style.cssText='min-height:44px;width:100%;margin-top:6px';more.onclick=()=>{SET._adShowAll=1;show()};L.append(more)}else if(SET._adShowAll){SET._adShowAll=0}}
 function setAdult(a){if(!a){UNL=false;saveUnl(false);_setAdult(false);return Promise.resolve(true)}if(UNL){_setAdult(true);return Promise.resolve(true)}return askKey18().then(ok=>{if(ok)_setAdult(true);else hint('Chưa mở khóa, nội dung 18+ vẫn ẩn');return ok})}
 function _setAdult(a){ADULT=a;if(a)alReset();else clearTimeout(_alT);$('#b18').classList.toggle('on',a);
 
@@ -749,8 +740,6 @@ recBtnHTML=brec.innerHTML;
 const G=[['Hiển thị',['btoon','bout','bsdef','blit','bq','bcs','bshd','bblm','brim','bsph','btt']],['Nội dung',['b18','btr','btl']],['Tạo dáng',['bauto','bik','brot','bdot','bph','brb','breset']],['Chuyển động',['bvmd','bcam','bsw']]];
 G.forEach(([t,ids])=>{const h=document.createElement('h4');h.textContent=t;const g=document.createElement('div');g.className='g';
 ids.forEach(id=>{const b=document.getElementById(id);if(!b)return;if(b.querySelector('svg')&&!b.querySelector('em')){const e=document.createElement('em');e.style.fontStyle='normal';e.textContent=b.title||b.getAttribute('aria-label')||'';b.append(e)}g.append(b)});mn.append(h,g)});
-const smoothBtn=document.createElement('button');smoothBtn.id='bsmooth';smoothBtn.type='button';smoothBtn.textContent='Chế độ mượt: '+(SMOOTH?'bật':'tắt');smoothBtn.classList.toggle('on',SMOOTH);smoothBtn.title='Tự chọn chất lượng theo RAM/CPU, giảm hiệu ứng nặng và tự điều chỉnh độ phân giải khi FPS thấp';smoothBtn.onclick=()=>setSmooth(!SMOOTH,false);mn.children[1].append(smoothBtn);
-
 const PRE={'Nhẹ':{toon:1,out:1,sdef:0,q:1,shd:0,blm:0,rim:0,sph:0,tt:1},'Cân bằng':{toon:1,out:1,sdef:1,q:0,shd:0,blm:0,rim:1,sph:1,tt:1},'Đẹp nhất':{toon:1,out:1,sdef:1,q:3,shd:1,blm:1,rim:2,sph:1,tt:1}};
 const applyPre=n=>{const p=PRE[n],st=(get,id,t)=>{const b=document.getElementById(id);for(let i=0;b&&i<4&&get()!==t;i++)b.click()};
 try{st(()=>TOON?1:0,'btoon',p.toon);st(()=>OUTI,'bout',p.out);st(()=>SDEFON?1:0,'bsdef',p.sdef);if(QI!==p.q)setQ(p.q,false);
@@ -776,7 +765,9 @@ ds=Math.min(cam.far*.6,Math.max(cam.near*1.5,ds));
 
 if(camSnap>0||!CSM){if(camSnap>0)camSnap--;cth=th;cph=ph;cds=ds;ctg.copy(tg)}else{const k=1-Math.exp(-dt*SMR);cth+=(th-cth)*k;cph+=(ph-cph)*k;cds+=(ds-cds)*k;ctg.lerp(tg,k)}
 cam.position.set(ctg.x+cds*Math.sin(cph)*Math.sin(cth),ctg.y+cds*Math.cos(cph),ctg.z+cds*Math.sin(cph)*Math.cos(cth));cam.up.set(0,1,0);if(window.RDY&&rl)cam.up.applyAxisAngle(ctg.clone().sub(cam.position).normalize(),rl);cam.lookAt(ctg);
-if(window.RDY){tickAnim();if(!LD)forAll(i=>{if(dirty){dirty=false;apply();if(i==AI&&autoScan){clearTimeout(scT);scT=setTimeout(()=>stretchScan(1),500)}}physics()})}RN();if(window.RDY)drawDots()})();
+if(window.RDY){tickAnim();if(!LD){if(dirty){dirty=false;if(MS.length<=1){apply();if(autoScan){clearTimeout(scT);scT=setTimeout(()=>stretchScan(1),500)}}else forAll(i=>{apply();if(i==AI&&autoScan){clearTimeout(scT);scT=setTimeout(()=>stretchScan(1),500)}})}
+if(phOn){if(ft<32||MS.length<=1){if(MS.length<=1)physics();else forAll(()=>physics())}else if(((performance.now()/50)|0)%2){if(MS.length<=1)physics();else forAll(()=>physics())}}}
+}RN();if(window.RDY){if(!_mob||((performance.now()/80)|0)%2==0)drawDots()}})();
 /* ---------- load ---------- */
 $('#bload').onclick=()=>{ADDM=0;ADDSTAGE=false;$('#file').click()};$('#file').addEventListener('cancel',()=>{ADDSTAGE=false});
 $('#badd').onclick=()=>{ADDM=1;ADDSTAGE=false;$('#file').click()};
@@ -815,7 +806,7 @@ window.VNArchive={load:loadAny,kind:arKind,supported:['.zip','.rar','.7z']};
 
 async function load(file){
 try{
-if(/\.(wav|mp3|ogg|m4a|aac|flac|opus)$/i.test(file.name)){libFile(file);return setAudio(file,file.name)}if(/\.vmd$/i.test(file.name)){libFile(file);return loadVMD(file)}if(LD){hint('Đang nạp model khác, đợi chút');return}saveA();LD=1;prevA=AI>=0?MS[AI]:null;LF=file;CURSRC={pid:file.name+'|'+file.size,key:null};if(/\.unitypackage$/i.test(file.name)){libAdd(file,[file.name.replace(/\.unitypackage$/i,'')],{mo:[],cm:[],au:[],F:null},'unity');return loadUnity({f:file})}const TM0=performance.now(),TM={};msg.textContent='Đang đọc file nén...';
+if(/\.(wav|mp3|ogg|m4a|aac|flac|opus)$/i.test(file.name)){libFile(file);return setAudio(file,file.name)}if(/\.vmd$/i.test(file.name)){libFile(file);return loadVMD(file)}if(LD){hint('Đang nạp model khác, đợi chút');return}saveA();LD=1;prevA=AI>=0?MS[AI]:null;LF=file;CURSRC={pid:file.name+'|'+file.size,key:null};if(/\.unitypackage$/i.test(file.name)){libAdd(file,[file.name.replace(/\.unitypackage$/i,'')],{mo:[],cm:[],au:[],F:null},'unity');return loadUnity({f:file})}if(/\.png$/i.test(file.name)){return loadKKCard(file)}if(/\.fbx$/i.test(file.name)){libAdd(file,[file.name],{mo:[],cm:[],au:[],F:null},'fbx');return loadFBXFile(file)}const TM0=performance.now(),TM={};msg.textContent='Đang đọc file nén...';
 const z=await loadAny(file,{decodeFileName:dd}),F={},Bn={};
 const addZip=async(zz,pre)=>{const L=[];zz.forEach((n,f)=>{if(!f.dir)L.push([n,f])});let zc=0;for(const [n,f] of L){msg.textContent='Đang đọc file nén '+(++zc)+'/'+L.length;const k=pre+n.toLowerCase().replace(/\\/g,'/');
 if(ARX.test(k)&&pre.length<300){msg.textContent='Đang giải nén '+k.split('/').pop()+'...';try{await addZip(await loadAny(await f.async('arraybuffer'),{decodeFileName:dd}),k.replace(ARX,'')+'/');continue}catch(e){}}
@@ -823,9 +814,17 @@ F[k]=f;Bn[k.split('/').pop()]=f}};await addZip(z,'');TM.zip=performance.now()-TM
 const up=Object.keys(F).find(k=>k.endsWith('.unitypackage'));if(up&&!Object.keys(F).some(k=>k.endsWith('.pmx')))return loadUnity({f:F[up]});
 const pl=Object.keys(F).filter(k=>k.endsWith('.pmx')),pk=await packFrom(F),hasPk=pk.mo.length||pk.cm.length||pk.au.length;
 libAdd(file,pl,pk,'zip');if(!pl.length&&hasPk){const pm=prevA;LD=0;ADDM=0;prevA=null;LF=pm?pm.LF:null;if(MS.length){msg.textContent='';await applyPack(pk)}else{PEND=pk;msg.textContent='Đã nhận gói chuyển động/nhạc – hãy mở model PMX, sẽ tự áp dụng.'}return}
-if(!pl.length)throw Error('Không thấy file .pmx trong file nén');if(hasPk&&!NOPK)PEND=pk;NOPK=false;
+if(!pl.length){
+  const fbxs=Object.keys(F).filter(k=>k.endsWith('.fbx'));
+  if(fbxs.length){const fk=fbxs.length==1?fbxs[0]:await choose(fbxs.map(k=>[k.split('/').pop(),k]));
+    const blob=new Blob([await F[fk].async('arraybuffer')]);const fbxFile=new File([blob],fk.split('/').pop(),{type:'application/octet-stream'});
+    return loadFBXFile(fbxFile)}
+  throw Error('Không thấy file .pmx hoặc .fbx trong file nén')}
+if(hasPk&&!NOPK)PEND=pk;NOPK=false;
 const pf=pl.length==1?pl[0]:(PRE&&pl.includes(PRE)?PRE:await choose(pl.map(k=>[k.split('/').pop()+(k.includes('/')?'  ('+k.split('/').slice(-2,-1)+')':''),k])));PRE=null;CURSRC.key=pf;TM.pick=performance.now()-TM0|0;
 await tick();msg.textContent='Đang đọc model...';P=parsePMX(await F[pf].async('arraybuffer',mt=>{if(mt&&mt.percent!=null)msg.textContent='Đang đọc model '+Math.min(100,Math.round(mt.percent))+'/100'}));msg.textContent='Đang đọc model 100/100';P.tmax=TMAX;TM.parse=performance.now()-TM0|0;
+/* Unified Model System */
+try{if(window.UnifiedModel){P._um=UnifiedModel.fromPMX(P,pf.split('/').pop().replace(/\.pmx$/i,''));UnifiedModel.optimizeR18(P._um);P._r18=P._um.meta.r18}}catch(e){console.warn('UnifiedModel fromPMX',e)}
 const dir=pf.includes('/')?pf.slice(0,pf.lastIndexOf('/')+1):'';
 const TC={},miss=[];
 const getTex=async i=>{if(i<0)return null;if(i in TC)return TC[i];const n=P.tex[i].toLowerCase().replace(/\\/g,'/');
@@ -954,12 +953,19 @@ const extra=[];P.mo.forEach((m,i)=>{if(used.has(i))return;if(m.type===8||CLOTH_K
 if(extra.length)groups.push({label:'Khác (tự nhận)',ids:extra,ad:false});
 return groups}
 function preset(k){mHistPush();W.fill(0);P.mt.forEach((m,i)=>P.userVis[i]=!(!ADULT&&isAdMat(m.name)));
-const tip=document.createElement('div');tip.style.cssText='font-size:12px;opacity:.78;padding:2px 0 8px';tip.textContent='Có thể bật/tắt morph, ghép mesh từ PMX khác vào skeleton đích (khớp tên xương), và quản lý mesh đã ghép ở phần trên.';L.append(tip);
 const G=detectClothGroups();
 if(k==='outer'){// Cởi lớp ngoài: ẩn váy/áo ngoài, phụ kiện, giữ áo trong + đồ lót
 G.forEach(g=>{if(/váy|áo ngoài|khăn|trang sức|bốt|giày|tay áo|găng|phụ kiện|outer|dress|jacket|coat|glove|boot|shoe|shawl|cape/i.test(g.label))g.ids.forEach(i=>{W[i]=1})})}
 if(k==='under'){G.forEach(g=>{if(!/áo lót|quần lót|bra|panty|underwear|lingerie/i.test(g.label))g.ids.forEach(i=>{W[i]=1})})}
 if(k==='nude'){G.forEach(g=>g.ids.forEach(i=>{W[i]=1}));P.mt.forEach((m,i)=>{if(/絲襪|高跟鞋|sock|stocking|boot|shoe|heel/i.test(m.name))P.userVis[i]=false})}
+/* UnifiedModel: ẩn material theo clothingGroup khi có */
+if(P._um&&P._um.materials&&P._um.materials.length===P.mt.length){
+  P._um.materials.forEach((um,i)=>{
+    if(k==='outer'&&um.clothingGroup==='outer')P.userVis[i]=false;
+    if(k==='under'&&um.clothingGroup==='outer')P.userVis[i]=false;
+    if(k==='nude'&&(um.clothingGroup==='outer'||um.clothingGroup==='underwear'||um.clothingGroup==='accessory'))P.userVis[i]=false;
+  });
+}
 mHistPush();dirty=true;const label={all:'Mặc đủ',outer:'Cởi lớp ngoài',under:'Chỉ đồ lót',nude:'Nude'}[k]||k;hint('Trang phục: '+label);show()}
 /* Morph xương nhập từ trang phục được lưu riêng để không sửa morph gốc của nhân vật. */
 function targetMergedMorphs(){const m=MS[AI];return(m&&m.mergedClothes||[]).map(item=>({item,weights:item.boneMorphWeights||{}}))}
@@ -967,13 +973,14 @@ function rebuildMergedPhysics(target){if(!target||!target.P)return;const Q=targe
 /* Ghép mesh quần áo PMX vào skeleton đích, gồm morph đỉnh/xương và rigid-body metadata. */
 function mergePMXClothes(sourceIndex){
   const target=MS[AI],source=MS[sourceIndex];
-  if(!target||!source||!target.P||!source.P||target.P.fx||source.P.fx||!target.mesh||!source.mesh||!target.mesh.skeleton||!source.mesh.skeleton){hint('Chỉ ghép được giữa hai model PMX có skeleton.');return}
+  if(!target||!source||!target.P||!source.P||target.P.fx||source.P.fx||!target.mesh||!source.mesh||!target.mesh.skeleton||!source.mesh.skeleton){hint('Ghép mesh hiện hỗ trợ giữa hai model PMX có skeleton (FBX/Koikatsu: export PMX hoặc dùng overlay 3DM).');return}
   if(target===source){hint('Hãy chọn một model khác làm nguồn trang phục.');return}
   const dst=target.P.bn||[],src=source.P.bn||[],byName=new Map(),ambiguous=new Set();
-  dst.forEach((b,i)=>{const n=String(b.name||'');if(byName.has(n))ambiguous.add(n);else byName.set(n,i)});
+  const toKey=n=>{const s=String(n||'');return window.KKBones?window.KKBones.toMMD(s):s};
+  dst.forEach((b,i)=>{const n=String(b.name||''),k=toKey(n);if(byName.has(n)||byName.has(k)){if(byName.has(n)&&byName.get(n)!==i)ambiguous.add(n);if(byName.has(k)&&byName.get(k)!==i)ambiguous.add(k)}else{byName.set(n,i);byName.set(k,i)}});
   if(ambiguous.size){hint('Skeleton đích có tên xương trùng nhau; không thể ánh xạ an toàn.');return}
   const remap=new Int32Array(src.length);let missing=[];
-  src.forEach((b,i)=>{const n=String(b.name||'');remap[i]=byName.has(n)?byName.get(n):-1});
+  src.forEach((b,i)=>{const n=String(b.name||''),k=toKey(n);remap[i]=byName.has(n)?byName.get(n):(byName.has(k)?byName.get(k):-1)});
   const sg=source.mesh.geometry,sa=sg.attributes,si=sa.skinIndex,sw=sa.skinWeight;
   if(!sa.position||!si||!sw||!sg.index){hint('Mesh nguồn thiếu position/skinIndex/skinWeight/index; không thể ghép.');return}
   for(let v=0;v<si.count;v++)for(let k=0;k<4;k++)if(sw.getComponent(v,k)>1e-6){const bi=si.getComponent(v,k);if(bi>=remap.length||remap[bi]<0)missing.push(src[bi]?src[bi].name:'bone#'+bi)}
@@ -1443,7 +1450,7 @@ function failLoad(e){const pm=prevA;LD=0;ADDM=0;ADDSTAGE=false;prevA=null;if(mes
 if(pm)putM(pm);else{P=null;mesh=null;bones=[]}msg.textContent='Lỗi: '+e.message}
 function setA(i){saveA();AI=i;putM(MS[i]);buildUI();tab='models';show()}
 function delM(i){saveA();rmM(MS[i]);MS.splice(i,1);saveSession();
-if(!MS.length){AI=-1;P=null;mesh=null;bones=[];rest=[];mats=[];geo=null;W=[];PR={};ORD=[];$('#ui').hidden=true;msg.textContent='Chọn file .zip / .7z / .rar (model PMX, hoặc gói Unity .unitypackage chứa FBX) hoặc kéo thả vào đây.';return}
+if(!MS.length){AI=-1;P=null;mesh=null;bones=[];rest=[];mats=[];geo=null;W=[];PR={};ORD=[];$('#ui').hidden=true;msg.textContent='Chọn file .zip / .7z / .rar / .pmx / .fbx (PMX, Unity, Koikatsu export, 3DMigoto, VMD) hoặc kéo thả vào đây.';return}
 const n=i==AI?Math.min(i,MS.length-1):(i<AI?AI-1:AI);AI=n;putM(MS[n]);buildUI();tab='models';show()}
 function modelsUI(L){const mkb=(t,fn,c)=>{const b=document.createElement('button');b.textContent=t;b.onclick=fn;if(c)b.className=c;return b};
 const r0=document.createElement('div');r0.className='r';r0.style.flexWrap='wrap';
@@ -1551,6 +1558,82 @@ pb.onclick=()=>{play=!play;if(play){fr0=curF;t0=performance.now()}pb.textContent
 $('#bseek').max=P.anim.n-1;$('#bplay').textContent='Dừng';lastI=-1;fr0=0;t0=performance.now();play=true;setFrame(0);hint('Đã nạp VMD: '+hit+'/'+Object.keys(B).length+' xương khớp, '+(mx/30).toFixed(1)+' giây')}
 catch(e){hint('Lỗi VMD: '+e.message)}}
 var dotsMan=false;$('#bdot').onclick=e=>{dotsMan=!dotsMan;e.target.classList.toggle('on',dotsMan)};var LF=null;$('#bsw').onclick=()=>{if(LF){ADDM=2;load(LF)}else hint('Chưa mở file nào')};$('#bvmd').onclick=()=>$('#vfile').click();$('#bcam').onclick=()=>$('#cfile').click();$('#cfile').onchange=e=>{e.target.files[0]&&loadCamVMD(e.target.files[0]);e.target.value=''};$('#vfile').onchange=e=>{e.target.files[0]&&loadVMD(e.target.files[0]);e.target.value=''};
+
+
+async function buildKKFromCard(card,buf,name){
+if(!window.KKMesh||!window.THREE)throw Error('Thiếu KKMesh/THREE');
+msg.textContent='Đang dựng mesh xấp xỉ từ card...';
+const fbx=await KKMesh.fromCard(card,buf);
+const ms=[];fbx.traverse(o=>{if(o.isMesh||o.isSkinnedMesh)ms.push(o)});
+if(!ms.length)throw Error('Không tạo được mesh');
+const bl=fbx.userData.bones||[];
+const MM={};
+P={fx:{rq:bl.map(b=>b.quaternion.clone())},bn:bl.map(b=>({name:b.name})),mt:ms.map((me,i)=>({name:me.name||('mesh '+i),me})),userVis:ms.map(()=>true),
+mo:[],fbl:bl.filter(b=>/頭|首|上半身|下半身|肩|腕|ひじ|手首|足|ひざ|足首|胸/.test(b.name)).slice(0,40).map(b=>[b.name,b.name]),
+_kkProxy:true,_card:card};
+bones=bl;geo=null;mats=[];base=null;baseUV=null;rest=[];mesh=fbx;sc.add(fbx);fbx.updateMatrixWorld(true);
+const bx=new THREE.Box3().setFromObject(fbx),sz=bx.getSize(new THREE.Vector3());bx.getCenter(tg);ds=Math.max(sz.y*1.9,1);th=0;ph=1.5;cam.near=ds/100;cam.far=ds*100;cam.updateProjectionMatrix();
+W=new Float32Array(0);PR={};ORD=[];dirty=true;
+try{if(window.UnifiedModel){P._um=UnifiedModel.fromKoikatsu(fbx,{name:card.name||name||'KK Card',card:card});P._um.meta.proxy=true;P._um.meta.note='Mesh xấp xỉ từ card (không phải asset game)';UnifiedModel.optimizeR18(P._um);P._r18=P._um.meta.r18}}catch(e){console.warn(e)}
+commitM((card.name||name||'KK Card')+' (proxy)');buildUI();msg.textContent='';
+hint('Đã dựng proxy từ card'+(card.name?': '+card.name:'')+'. Skeleton MMD — có thể thử VMD. Muốn mesh gốc hãy kèm FBX export.');
+$('#bload').title='Đổi file';
+if(window.VncHub&&VncHub.syncModelFlag)VncHub.syncModelFlag();
+}
+
+/* ---------- Koikatsu character card (PNG + binary tail) ---------- */
+async function loadKKCard(file){try{
+msg.textContent='Đang đọc card Koikatsu...';
+const buf=await file.arrayBuffer();
+if(!window.KKCard){hint('Thiếu bộ đọc card');LD=0;return}
+const card=KKCard.parseCard(buf);
+if(!card.isCard){hint('Không phải card Koikatsu/Illusion: '+(card.error||'')+'. Dùng FBX/PMX/ZIP để mở model.');LD=0;if(prevA){putM(prevA);prevA=null}else prevA=null;msg.textContent='';return}
+const url=KKCard.previewURL(card);
+const box=document.createElement('div');box.style.cssText='position:fixed;inset:0;z-index:20;background:#000c;display:flex;align-items:center;justify-content:center;padding:16px';
+const cardEl=document.createElement('div');cardEl.className='card';cardEl.style.cssText='max-width:420px;text-align:center';
+cardEl.innerHTML='<b>Card '+esc(card.product)+'</b><br><span style="opacity:.8;font-size:13px">'+(card.name?esc(card.name):'Không đọc được tên')+' · v'+(card.version||'?')+'</span><br>';
+if(url){const img=document.createElement('img');img.src=url;img.style.cssText='max-width:100%;border-radius:12px;margin:10px 0';cardEl.append(img)}
+const note=document.createElement('p');note.style.cssText='font-size:13px;opacity:.85;text-align:left';note.textContent='Card chỉ chứa tham số nhân vật. Mesh 3D cần file FBX/PMX export từ KKBP, SB3U hoặc tool khác. Chọn FBX tương ứng để xem model.';cardEl.append(note);
+const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px';
+const b0=document.createElement('button');b0.className='pri';b0.textContent='Dựng mesh từ card';b0.title='Nhân vật xấp xỉ: skeleton MMD + tỷ lệ body + ảnh mặt card (không cần FBX)';
+b0.onclick=async()=>{box.remove();try{await buildKKFromCard(card,buf,file.name)}catch(e){failLoad(e)}};
+const b1=document.createElement('button');b1.textContent='Chọn FBX kèm theo';b1.onclick=()=>{box.remove();const inp=document.createElement('input');inp.type='file';inp.accept='.fbx,.zip,.7z,.rar';inp.onchange=()=>{if(inp.files[0]){window.__vncPendingKKCard=card;load(inp.files[0])}};inp.click()};
+const b2=document.createElement('button');b2.textContent='Đóng';b2.onclick=()=>{box.remove();LD=0;prevA=null;msg.textContent='Card: '+(card.name||file.name);};
+row.append(b0,b1,b2);cardEl.append(row);box.append(cardEl);document.body.append(box);
+window.__vncLastKKCard=card;
+/* Auto-build nếu user đã bật */;
+if(window.__vncAutoKKMesh){box.remove();try{await buildKKFromCard(card,buf,file.name)}catch(e){failLoad(e)}}
+}catch(e){failLoad(e)}}
+function esc(t){return String(t||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+/* ---------- Standalone FBX (Koikatsu export / community tools) ---------- */
+async function loadFBXFile(file){try{
+msg.textContent='Đang đọc FBX...';
+const buf=await file.arrayBuffer();
+const fbx=new THREE.FBXLoader().parse(buf,''),ms=[];
+fbx.traverse(o=>{if(o.isMesh)ms.push(o)});
+if(!ms.length)throw Error('FBX không có mesh');
+for(const me of ms){me.frustumCulled=false;for(const m of [].concat(me.material)){m.side=THREE.DoubleSide;m.alphaTest=.3;m.skinning=!!me.isSkinnedMesh;m.morphTargets=true;m.needsUpdate=true}}
+const bl=[];ms.forEach(me=>me.skeleton&&me.skeleton.bones.forEach(b=>{if(!bl.includes(b))bl.push(b)}));
+const MM={};ms.forEach(me=>{const d=me.morphTargetDictionary;if(d)for(const n in d)(MM[n]=MM[n]||[]).push([me,d[n]])});
+P={fx:{rq:bl.map(b=>b.quaternion.clone())},bn:bl.map(b=>({name:b.name})),mt:ms.map((me,i)=>({name:me.name||'mesh '+i,me})),userVis:ms.map(()=>true),
+mo:Object.keys(MM).map(n=>({name:n,type:99,it:[],tg:MM[n]})),fbl:[]};
+const rx=/head|neck|spine|chest|hip|shoulder|arm|elbow|hand|leg|knee|foot|toe|thigh|calf/i,ex=/index|middle|ring|pinky|little|thumb|hair|skirt|tail|twist|helper|ik|breast|bust/i;
+bl.forEach(b=>{if(P.fbl.length<40&&rx.test(b.name)&&!ex.test(b.name))P.fbl.push([b.name,b.name])});
+bones=bl;geo=null;mats=[];base=null;baseUV=null;rest=[];mesh=fbx;sc.add(fbx);fbx.updateMatrixWorld(true);
+const bx=new THREE.Box3().setFromObject(fbx),sz=bx.getSize(new THREE.Vector3());bx.getCenter(tg);ds=sz.y*1.9;th=0;ph=1.5;cam.near=ds/100;cam.far=ds*100;cam.updateProjectionMatrix();
+W=new Float32Array(P.mo.length);PR={};ORD=[];dirty=true;
+try{
+const isKK=/koi|kkbp|charamaker|illusion/i.test(file.name||'')||!!window.__vncPendingKKCard;
+if(window.KKBones){const r=KKBones.remapSkeleton(bl,P.bn);if(r.renamed)hint('Đã map '+r.renamed+'/'+r.total+' xương → tên MMD');P.fbl=[];const rx=/頭|首|上半身|下半身|肩|腕|ひじ|手首|足|ひざ|足首/i;P.bn.forEach(b=>{if(P.fbl.length<40&&rx.test(b.name))P.fbl.push([b.name,b.name])})}
+if(window.UnifiedModel){
+P._um=isKK?UnifiedModel.fromKoikatsu(fbx,{name:(window.__vncPendingKKCard&&window.__vncPendingKKCard.name)||file.name,card:window.__vncPendingKKCard||null}):UnifiedModel.from3DMigoto(fbx,{name:file.name});
+if(!isKK)P._um.source='fbx';
+UnifiedModel.optimizeR18(P._um);P._r18=P._um.meta.r18;scanAdultSignals()}
+window.__vncPendingKKCard=null;
+}catch(ue){console.warn('UnifiedModel FBX file',ue)}
+commitM(file.name||'FBX');buildUI();msg.textContent='';$('#bload').title='Đổi file';
+}catch(e){failLoad(e)}}
 /* ---------- Unity package (.unitypackage → FBX) ---------- */
 function mkTar(want,cb){let st=0,hdr=new Uint8Array(512),hp=0,cur,left=0,pad=0,dst=null,dp=0;const td=new TextDecoder(),z=s=>s.replace(/\0[\s\S]*$/,'');
 return c=>{let i=0;while(i<c.length){
@@ -1592,7 +1675,18 @@ const rx=/head|neck|spine|chest|hip|shoulder|arm|elbow|hand|leg|knee|foot|toe|th
 bl.forEach(b=>{if(P.fbl.length<40&&rx.test(b.name)&&!ex.test(b.name))P.fbl.push([b.name,b.name])});
 bones=bl;geo=null;mats=[];base=null;baseUV=null;rest=[];mesh=fbx;sc.add(fbx);fbx.updateMatrixWorld(true);
 const bx=new THREE.Box3().setFromObject(fbx),sz=bx.getSize(new THREE.Vector3());bx.getCenter(tg);ds=sz.y*1.9;th=0;ph=1.5;cam.near=ds/100;cam.far=ds*100;cam.updateProjectionMatrix();
-W=new Float32Array(P.mo.length);PR={};ORD=[];dirty=true;commitM((LF&&LF.name)||'Unity');buildUI();msg.textContent='';$('#bload').title='Đổi file';
+W=new Float32Array(P.mo.length);PR={};ORD=[];dirty=true;
+/* UnifiedModel: FBX/Unity/Koikatsu-export */
+try{
+const isKK=/koi|kkbp|charamaker|illusion/i.test((LF&&LF.name)||'')||!!window.__vncPendingKKCard;
+if(window.KKBones){const r=KKBones.remapSkeleton(bl,P.bn);if(r.renamed)hint('Đã map '+r.renamed+'/'+r.total+' xương → tên MMD')}
+if(window.UnifiedModel){
+P._um=isKK?UnifiedModel.fromKoikatsu(fbx,{name:(window.__vncPendingKKCard&&window.__vncPendingKKCard.name)||(LF&&LF.name)||'Koikatsu',card:window.__vncPendingKKCard||null}):UnifiedModel.from3DMigoto(fbx,{name:(LF&&LF.name)||'Unity/FBX'});
+if(!isKK)P._um.source='fbx';
+UnifiedModel.optimizeR18(P._um);P._r18=P._um.meta.r18;scanAdultSignals()}
+window.__vncPendingKKCard=null;
+}catch(ue){console.warn('UnifiedModel FBX',ue)}
+commitM((LF&&LF.name)||'Unity');buildUI();msg.textContent='';$('#bload').title='Đổi file';
 }catch(e){failLoad(e)}}
 function applyFX(){bones.forEach((b,i)=>b.quaternion.copy(P.fx.rq[i]));
 for(const k in PR){const r=PR[k],B=bones[k];if(B&&(r[0]||r[1]||r[2]))B.quaternion.multiply(uq.setFromEuler(new THREE.Euler(r[0]*DG,r[1]*DG,r[2]*DG,'XYZ')))}
@@ -1732,8 +1826,6 @@ addEventListener('contextmenu',e=>{const t=e.target&&e.target.tagName;if(t!=='IN
   addEventListener('error',e=>{if(e&&e.message&&/ResizeObserver/.test(e.message))return;show('Có lỗi nhỏ: '+(e.message||'không rõ')+'. App vẫn chạy.')});
   addEventListener('unhandledrejection',e=>{const r=e.reason;show('Có tác vụ lỗi: '+((r&&r.message)||r||'không rõ')+'. App vẫn chạy.')});
 })();
-// Khôi phục chế độ mượt sau khi toàn bộ nút hiệu ứng và renderer đã sẵn sàng.
-if(SET.smooth){SMOOTH=false;setSmooth(true,true)}
 </script>
 <script src="mods/mod-core.js"></script>
 <script src="mods/mod-store.js"></script>

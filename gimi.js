@@ -122,6 +122,9 @@ function buildMenu(ini, cmpAll) {
           }
           const vals = new Set(cmpAll[item.vars[0]] || []);
           vals.add(0);
+          // XXMI menu: $ToggleMaxN = max index (0..N inclusive)
+          const vmax = ini.vars['$togglemax' + (item.idx + 1)];
+          if (vmax != null && vmax >= 0) for (let i = 0; i <= vmax; i++) vals.add(i);
           item.states = [...vals].sort((a, b) => a - b);
           buttons.push(item);
         }
@@ -133,7 +136,11 @@ function buildMenu(ini, cmpAll) {
   if (!buttons.length && !footer.length) return null;
   buttons.sort((a, b) => (a.idx || 0) - (b.idx || 0));
   footer.sort((a, b) => a.order - b.order);
-  const press = (it, vars) => { exec(it.lines, vars, ini, 0); };
+  const press = (it, vars) => {
+    // Bảo đảm $ToggleMax* / hằng số Constants có trong vars (tránh bấm không đổi state)
+    for (const k in ini.vars) if (!(k in vars)) vars[k] = ini.vars[k];
+    exec(it.lines, vars, ini, 0);
+  };
   const same = (it, vars) => { const c = Object.assign({}, vars); press(it, c); return it.vars.every(v => (c[v] || 0) === (vars[v] || 0)); };
   return { buttons, footer, press, same, persist: [...(ini.persist || [])] };
 }
@@ -202,9 +209,24 @@ async function assemble(files, vars, skip) {
   const diffs = files.filter(f => /diffuse\d*\.(dds|png|jpe?g)$/i.test(f.name));
   const common = (a, b) => { let i = 0; while (i < a.length && a[i] === b[i]) i++; return i; };
   // Tên texture không khớp hẳn (vd BodyADiffuse3.dds): lấy file Diffuse có tiền tố chung dài nhất với tên IB
-  const texFor = stem => byName.get(low(stem) + 'diffuse.dds') || byName.get(low(stem) + 'diffuse.png') ||
-    diffs.map(f => [common(baseName(f.name), low(stem)), f]).sort((a, b) => b[0] - a[0])[0]?.[1] || null;
-  const push = (name, geo, idx, tex) => { const index = Uint32Array.from(idx.filter(i => i < geo.n)); if (index.length !== idx.length || index.length % 3) warn.push(name + ': chỉ số vượt số đỉnh'); else if (index.length) parts.push({ name, ...geo, index, tex }); };
+  const texFor = stem => {
+    const s = low(stem);
+    for (const suf of ['diffuse.dds','diffuse3.dds','diffuse2.dds','diffuse1.dds','diffuse.png','diffuse.jpg']) {
+      const hit = byName.get(s + suf); if (hit) return hit;
+    }
+    // IB "bodya" → texture "bodyadiffuse3.dds" / "bodynormaladiffuse3"
+    const ranked = diffs.map(f => {
+      const bn = baseName(f.name);
+      return [common(bn, s), /diffuse/i.test(bn) ? 10 : 0, f];
+    }).sort((a, b) => (b[0] + b[1]) - (a[0] + a[1]));
+    return (ranked[0] && ranked[0][0] >= Math.min(6, s.length * 0.4)) ? ranked[0][2] : (ranked[0] && ranked[0][0] > 4 ? ranked[0][2] : null);
+  };
+  const anyDiffuse = () => diffs.slice().sort((a, b) => (b.size || 0) - (a.size || 0))[0] || null;
+  const push = (name, geo, idx, tex) => {
+    const index = Uint32Array.from(idx.filter(i => i < geo.n));
+    if (index.length !== idx.length || index.length % 3) warn.push(name + ': chỉ số vượt số đỉnh');
+    else if (index.length) parts.push({ name, ...geo, index, tex: tex || anyDiffuse() });
+  };
   for (const f of files) {
     if (!/\.ini$/i.test(f.name) || /^disabled/i.test(baseName(f.name))) continue;
     const ini = parseIni(await f.text());

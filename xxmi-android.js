@@ -1,4 +1,4 @@
-/* XXMI Android Companion for Vân Nguyệt Các.
+/* XXMI Android Companion for Tsukuyomi-den.
  * Real Android-side package inspection and hand-off to the existing 3DMigoto viewer.
  * Native Windows injection / game launching is intentionally not emulated.
  */
@@ -12,7 +12,7 @@
     {id:'HIMI', game:'Honkai Impact 3rd', owner:'leotorrez', repo:'HIMI-Package', url:'https://github.com/leotorrez/HIMI-Package', platform:'Windows native importer'},
     {id:'EFMI', game:'Arknights: Endfield', owner:'SpectrumQT', repo:'EFMI-Package', url:'https://github.com/SpectrumQT/EFMI-Package', platform:'Windows native importer'}
   ];
-  const $ = (root, sel) => root.querySelector(sel);
+  const $ = (sel, root) => root.querySelector(sel);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const ext = n => ((String(n).match(/\.([a-z0-9]+)$/i) || [,''])[1]).toLowerCase();
   let attached = false, selectedFile = null, lastReport = null;
@@ -55,7 +55,7 @@
   <button id="xxmi-clear">Xóa lựa chọn</button>
 </div>
 <div class="xxmi-report" id="xxmi-report">Danh mục importer được lấy từ mã nguồn XXMI Launcher đã cung cấp. Các liên kết dẫn tới repository chính thức.</div>
-<div class="xxmi-sub">Lưu ý: Android có thể kiểm kê, đọc INI và dựng các định dạng đã hỗ trợ trong Vân Nguyệt Các. Không thể thực hiện cài DLL Windows, cấu hình tiến trình game hoặc inject Direct3D 11.</div>`;
+<div class="xxmi-sub">Lưu ý: Android có thể kiểm kê, đọc INI và dựng các định dạng đã hỗ trợ trong Tsukuyomi-den. Không thể thực hiện cài DLL Windows, cấu hình tiến trình game hoặc inject Direct3D 11.</div>`;
     const after = side.querySelector('.runtime-card');
     if (after) after.insertAdjacentElement('afterend', panel); else side.prepend(panel);
 

@@ -1,4 +1,4 @@
-# 雲月閣 · Vân Nguyệt Các
+# 月詠殿 · Tsukuyomi-den
 
 Trình xem model PMX và chuyển động VMD chạy ngay trên trình duyệt (cài được như app).
 
@@ -33,7 +33,7 @@ Model chứa nội dung 18+ cần người dùng tự mở từ máy của họ;
 - Định dạng và cách tạo mod: xem `mods/README-VNMOD.md`.
 - Mod không chứa mã chạy. Quyền hiện có: `theme` (đổi màu giao diện), `pose` (thêm tư thế), `camera` (thêm góc nhìn) và `light` (đổi độ sáng).
 
-## Ghép mesh trang phục giữa các PMX (v73)
+## Ghép mesh trang phục giữa các PMX (v7)
 - Mở model nhân vật làm model đích.
 - Bấm **＋ Thêm model** để nạp PMX có trang phục cần lấy.
 - Chọn lại nhân vật đích → tab **Trang phục** → mục **Ghép trang phục từ PMX khác** → chọn model nguồn → **Ghép mesh vào model đang chọn**.
@@ -97,7 +97,7 @@ JSZIP_PATH=<đường dẫn thư mục jszip> node tests/mod-ui.smoke.js
 - Nút "Reset toàn bộ về lúc mở file" (trong ⓘ, mục Đặt lại) đưa morph, tư thế, IK, ẩn/hiện vật liệu, camera và vật lý về trạng thái lúc mở file. Cài đặt chung không đổi.
 
 
-## Bộ đọc 3DMigoto (v42+)
+## Bộ đọc 3DMigoto (v1+)
 - Bấm **3DM** → tab **Mod** nạp package body/bikini, tab **Gốc** nạp dump full (có Face/Head).
 - Tool tự ghép: **Face từ Gốc**, **Body từ Mod**, Hair ưu tiên Mod.
 - **Áp vào PMX đang mở**: body 3DM đè lên model PMX gốc (ẩn body cũ). Face + xương + VMD vẫn chạy từ PMX.
@@ -106,7 +106,7 @@ JSZIP_PATH=<đường dẫn thư mục jszip> node tests/mod-ui.smoke.js
 
 
 
-## v58 – ổn định bộ đọc 3DMigoto
+## v2 – ổn định bộ đọc 3DMigoto
 - Chia nhỏ xử lý vertex và index để giảm thời gian khóa luồng giao diện trên Android.
 - Giới hạn kích thước giải nén và số vertex theo thiết bị để tránh cạn RAM.
 - Chặn thao tác nạp/dựng trùng đồng thời.
@@ -115,7 +115,7 @@ JSZIP_PATH=<đường dẫn thư mục jszip> node tests/mod-ui.smoke.js
 - Ghi rõ khi package chỉ có VB/FMT classic vì parser hiện chỉ dựng HSR BUF/IB.
 
 
-## v60 – Android Runtime Diagnostics
+## v3 – Android Runtime Diagnostics
 - Thêm mô-đun chẩn đoán riêng `migoto-runtime.js`, không thay thế hoặc xóa bộ dựng 3DM hiện có.
 - Kiểm tra WebGL, WebAssembly, Worker, SharedArrayBuffer, WebGPU và trạng thái native bridge nếu host cung cấp.
 - Kiểm kê package: BUF/IB/VB/FMT/DDS/INI/shader, dung lượng và directive INI.
@@ -123,20 +123,20 @@ JSZIP_PATH=<đường dẫn thư mục jszip> node tests/mod-ui.smoke.js
 - Không thực thi shader/INI, không inject vào tiến trình game và không giả lập native runtime.
 - `migoto-runtime.js` được thêm vào precache của Service Worker.
 
-## v68 – Preset mod 3DMigoto + BC7 offline
+## v4 – Preset mod 3DMigoto + BC7 offline
 - Mod dùng preset chọn bằng chuột trong game (vd `$demo_preset == 1/2/3`): tool tự nhận và dựng bảng PRESET ngay trong khung xem (dùng chính ảnh UI của mod), bấm là dựng lại đúng nhóm `drawindexed`.
 - Đọc đúng `[Constants]` khai báo nhiều lần, điều kiện `DRAW_TYPE`, và tự ghép texture `*Diffuse3.dds`.
 - `bc7.js`: giải mã BC7 thuần JS, chạy offline, so khớp từng byte với bộ giải mã chuẩn (`tests/bc7.test.js`).
 - Phím chỉ phục vụ UI trong game (ToggleUI, chuột) được ẩn khỏi menu.
 
-## v69 – Menu đầy đủ của mod Comilarex
+## v5 – Menu đầy đủ của mod Comilarex
 - Tool đọc logic nút bấm trong `[CommandListCheckMouse]` của .ini rồi dựng bảng menu trong khung xem: lưới nút trang phục (icon từ `Resources`, chấm hiển thị trạng thái, nút xoay vòng nhiều trạng thái), hàng nút chức năng (ngẫu nhiên / mặc đủ / cởi hết / lưu) và credit.
 - Mỗi lần bấm, tool chạy đúng các lệnh gán biến trong .ini (`$x = $x + 1`, `if/else`, `run = CommandList...`, `random`) rồi dựng lại mesh.
 - Biến `persist` được nhớ theo từng mod (localStorage). Nút chỉ đổi giao diện trong game (ToggleUI, kiểu mở menu) được ẩn.
 - Nếu .ini không theo cấu trúc trên, tool vẫn có nút PRESET ở thanh bên cho các biến chọn nhóm.
 
 
-## v70 – XXMI Android Companion
+## v6 – XXMI Android Companion
 
 - Thêm bảng XXMI trong màn hình 3DMigoto, với danh mục GIMI, WWMI, ZZMI, SRMI, HIMI và EFMI lấy theo metadata repository trong mã nguồn XXMI Launcher.
 - Phân tích package ZIP trên Android: thống kê file, BUF/IB/VB/FMT, DDS, INI, TextureOverride, ShaderOverride, CommandList, Resource và drawindexed.
@@ -147,14 +147,14 @@ JSZIP_PATH=<đường dẫn thư mục jszip> node tests/mod-ui.smoke.js
 - Kiểm thử mới: `tests/xxmi-android.test.js` (catalog, ZIP/INI và kiểm tra resource).
 
 
-## v74 – Menu điều khiển mod Comilarex / AhaSkin
+## v8 – Menu điều khiển mod Comilarex / AhaSkin
 
 - Sửa bộ phân tích menu `.ini`: duyệt đệ quy các nhánh `cursor_y` / `cursor_x` lồng trong `if $ToggleMaxN`, thay vì chỉ tìm ở cấp đầu.
 - Lọc các nút placeholder chỉ điều khiển giao diện và biến tạm; không đưa chúng thành nút trang phục.
 - Lấy đúng icon từ `CommandListDrawButton_N` → `ResourceButton_N` → `Resources/*.png`.
 - Giữ các thao tác chân menu: ngẫu nhiên, mặc đủ, cởi hết và ba ô lưu; ẩn nút chỉ mở/đóng UI của game.
 - Đã kiểm tra trực tiếp `AhaSkin1_Winter_Wonderland_V1_00/AhaSkin1/AhaSkin1.ini`: nhận diện 12 nút trang phục (váy, chân váy, quần short, tay áo, vòng cổ, đai đùi, kính, phụ kiện đầu, giày, trăng, hình xăm, đồ lót) và 6 nút chức năng.
-- Menu chạy trong bộ xem trước 3DMigoto của Vân Nguyệt Các bằng cách cập nhật biến INI và dựng lại mesh. Đây không phải inject vào game; Android PWA không thể chạy DLL/hook Direct3D 11 của XXMI Windows.
+- Menu chạy trong bộ xem trước 3DMigoto của Tsukuyomi-den bằng cách cập nhật biến INI và dựng lại mesh. Đây không phải inject vào game; Android PWA không thể chạy DLL/hook Direct3D 11 của XXMI Windows.
 
 ### Thử với AhaSkin1 Winter Wonderland
 
@@ -165,18 +165,63 @@ JSZIP_PATH=<đường dẫn thư mục jszip> node tests/mod-ui.smoke.js
 
 Menu trong ứng dụng điều khiển biến lựa chọn của mod để dựng lại bản xem trước. Nó không gửi lệnh vào tiến trình game và không thay thế menu chạy thật trong XXMI trên Windows.
 
-## v75 – Chế độ mượt tự thích ứng
 
-- Thêm **Cài đặt → Chế độ mượt**.
-- Ước lượng cấu hình thiết bị qua `navigator.deviceMemory`, `navigator.hardwareConcurrency` và loại màn hình; chọn mức chất lượng Thấp/Vừa/Cao tương ứng.
-- Tắt bóng đổ, Bloom, Rim và Sphere khi bật để giảm tải GPU; giữ nguyên dữ liệu model và mesh.
-- Theo dõi thời gian khung hình: tự giảm pixel ratio khi FPS thấp và tăng lại từ từ khi máy ổn định.
-- Lưu trạng thái chế độ mượt qua lần mở ứng dụng; ghi nhớ thiết lập đồ họa trước đó để khôi phục khi tắt.
-- Nâng cache service worker lên `vnc-v75`.
-- Kiểm thử: `tests/smooth-mode.smoke.js`; toàn bộ suite không phụ thuộc JSZip đạt. Các suite cần JSZip được đánh dấu SKIP khi môi trường không có thư viện.
+## v13 – R18 nâng cấp + chống giật lag
 
-### Phạm vi tương thích model
+- Tab 18+: nút cường độ 0/30/70/100% (không rebuild cả list).
+- Giới hạn 48 morph/lần + «Hiện thêm» để list dài không đơ UI.
+- Mobile: tắt antialias, pixel ratio thấp hơn, `low-power` GPU.
+- `adapt()`: hạ chất lượng / tắt bóng / bloom khi FPS thấp.
+- Physics & bone dots: giảm tần suất khi lag hoặc nhiều model.
+- Apply: 1 model thì không forAll cả danh sách.
+- Cache `vnc-v13`.
 
-- MMD: ứng dụng đã có bộ xem PMX/PMD, VMD, VPD, IK và physics PMX; ghép mesh trang phục hoạt động trong bộ xem trước khi skeleton tương thích.
-- Koikatsu: chưa có importer native cho scene/character card hoặc định dạng Unity của Koikatsu. Chỉ có thể làm việc với tài sản đã được chuyển đổi/xuất sang định dạng mà ứng dụng hỗ trợ (ví dụ PMX); không tuyên bố tương thích đầy đủ Koikatsu.
-- Chế độ mượt là tối ưu hiển thị trong trình duyệt, không làm thay đổi độ phân giải hay chất lượng file model gốc.
+## v12 – Card PNG → mesh proxy (phá giới hạn FBX)
+
+- `core/kk-mesh.js`: dựng **nhân vật xấp xỉ** từ card PNG — skeleton tên MMD, tỷ lệ height/bust từ `shapeValueBody`, texture mặt từ ảnh card.
+- Nút **Dựng mesh từ card** trong hộp card (không bắt buộc FBX).
+- Rõ ràng: proxy, không phải mesh gốc Illusion; FBX export vẫn chất lượng cao hơn.
+- Cache `vnc-v12`.
+
+## v11 – Hub mobile Linux + hộp menu tính năng
+
+- `core/hub-ui.js`: màn hình Hub kiểu Phosh/Plasma Mobile (ô lớn), dock dưới, sheet menu.
+- Hộp **Mở model**: PMX, FBX Koikatsu, Card PNG, ZIP/RAR/7Z, 3DMigoto, Unity.
+- Hộp **Unified**: trạng thái nguồn/đỉnh/R18, map xương KK, dẫn ghép trang phục.
+- Khi đã có model: ẩn Hub, giữ dock (Mở / Unified / ?).
+- Cache `vnc-v11`.
+
+## v10 – Koikatsu bones + card + merge đa nguồn
+
+- `core/kk-bones.js`: map xương Koikatsu (`cf_j_*`) → tên MMD chuẩn (頭, 上半身, 左腕…). Tự chạy khi nạp FBX/Unity có tín hiệu KK.
+- `core/kk-card.js`: đọc card PNG Illusion (【KoiKatuChara】sau IEND) — product, version, tên ước lượng, preview ảnh.
+- Nạp `.png` card → hộp thoại preview + nút chọn FBX kèm theo.
+- Ghép trang phục PMX: ánh xạ xương qua `KKBones.toMMD` (tên KK và MMD khớp nhau).
+- UnifiedModel v0.2: `remapSkinToTarget`, fromKoikatsu gắn card meta + remap xương.
+- Cache `vnc-v10`.
+
+## v9 – Unified Model System (nền tảng PMX + 3DMigoto + Koikatsu)
+
+- Thêm `core/unified-model.js`: lớp `UnifiedModel` thống nhất cho mọi nguồn model.
+  - `fromPMX(P)` – chuyển kết quả `parsePMX` sang cấu trúc thống nhất (bones, meshes, materials, morphs, physics, meta).
+  - `from3DMigoto(group)` – chuyển mesh 3DMigoto đã dựng sang UnifiedModel.
+  - `fromKoikatsu(data)` – stub nhận FBX/Group export từ KKBP / SB3U (card PNG thuần chưa dựng mesh được vì thiếu asset gốc game).
+  - `optimizeR18(um)` – quét lại morph + material, gắn category (`face`/`body`/`cloth`), cờ `isAdult`, thống kê R18.
+  - `getR18Presets(um)` – chuẩn bị preset Nude / Đồ lót / Mặc đủ dựa trên category.
+- PMX load path: sau `parsePMX` tự tạo `P._um` + chạy `optimizeR18`.
+- 3DMigoto build path: sau khi dựng `modelRoot` gắn `userData.um` và `window.__vncLast3dmUM`.
+- R18 scan (`scanAdultSignals`) bổ sung thống kê từ UnifiedModel khi có.
+- Service Worker cache `core/unified-model.js`, version `vnc-v9`.
+
+### Đã hoàn thành trong v9
+- Nạp standalone `.fbx` (export từ KKBP / SB3U / community tools) và FBX trong ZIP.
+- Unity package + FBX đều gắn UnifiedModel; tên file có `koi`/`kkbp`/`charamaker` → source `koikatsu`.
+- Tab 18+: hiện thống kê UM (adultMorphs, adultMats, cloth/body, clothingGroups).
+- Preset trang phục (Mặc đủ / Cởi ngoài / Đồ lót / Nude) dùng thêm `clothingGroup` từ UnifiedModel.
+- Test `tests/unified-model.test.cjs` (21 assert) trong `run-all.js`.
+
+### Hướng tiếp theo (v9.x / v10)
+- Skinning + morph + physics chạy hoàn toàn trên UnifiedModel (giảm phụ thuộc P.fx / raw).
+- Map xương Koikatsu → xương chuẩn MMD để dùng chung VMD.
+- Merge clothes giữa PMX ↔ 3DMigoto ↔ Koikatsu trên cùng skeleton.
+- Card PNG Koikatsu: đọc metadata + preview (mesh vẫn cần FBX kèm theo).

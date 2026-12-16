@@ -42,3 +42,11 @@
 
 - `migoto-runtime.js` — Android runtime capability and dump-package diagnostics.
 - `session.js` — nhớ motion, camera, nhạc, góc máy của phiên trước.
+- `core/unified-model.js` — Unified Model System (v9): fromPMX / from3DMigoto / fromKoikatsu, optimizeR18, getR18Presets.
+
+- `core/kk-bones.js` — map xương Koikatsu → MMD.
+- `core/kk-card.js` — đọc card PNG Koikatsu/Illusion.
+
+- `core/hub-ui.js` — Hub mobile Linux (ô Mở model / Unified / Koikatsu / 3DM).
+
+- `core/kk-mesh.js` — dựng mesh proxy từ card Koikatsu (không asset game).

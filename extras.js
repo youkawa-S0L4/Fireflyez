@@ -123,7 +123,7 @@
       const file = new File([b], name, { type: 'image/png' });
       try {
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({ files: [file], title: 'Vân Nguyệt Các' });
+          await navigator.share({ files: [file], title: 'Tsukuyomi-den' });
           hint('Đã mở chia sẻ');
           return;
         }
@@ -410,7 +410,8 @@
     welEl.setAttribute('role', 'region');
     welEl.setAttribute('aria-label', 'Bắt đầu');
     const card = h('div', 'vwc');
-    card.append(h('div', 'vwt', 'Vân Nguyệt Các'));
+    card.append(h('div', 'vwt', 'Tsukuyomi-den'));
+    const pl = h('a', '', 'Chính sách sử dụng · v8'); pl.href = 'policy.html'; pl.target = '_blank'; pl.style.cssText = 'display:block;color:#c7b7ff;margin:6px 0'; card.append(pl);
     welEl.append(card);
     welEl._card = card;
     welEl._sub = h('div', 'vws', '');
