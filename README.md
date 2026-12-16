@@ -33,6 +33,16 @@ Model chứa nội dung 18+ cần người dùng tự mở từ máy của họ;
 - Định dạng và cách tạo mod: xem `mods/README-VNMOD.md`.
 - Mod không chứa mã chạy. Quyền hiện có: `theme` (đổi màu giao diện), `pose` (thêm tư thế), `camera` (thêm góc nhìn) và `light` (đổi độ sáng).
 
+## Ghép mesh trang phục giữa các PMX (v73)
+- Mở model nhân vật làm model đích.
+- Bấm **＋ Thêm model** để nạp PMX có trang phục cần lấy.
+- Chọn lại nhân vật đích → tab **Trang phục** → mục **Ghép trang phục từ PMX khác** → chọn model nguồn → **Ghép mesh vào model đang chọn**.
+- Mesh dùng skeleton của model đích; skin weight được ánh xạ theo tên xương. Nếu thiếu hoặc trùng tên xương cần thiết, app từ chối ghép để tránh mesh biến dạng.
+- Nhập morph đỉnh (vertex) thành thanh trượt riêng cho từng mesh quần áo; morph xương được ánh xạ theo tên xương và áp dụng lên skeleton đích.
+- Rigid body và joint của PMX nguồn được nhập nếu xương gắn kèm tương thích; khi bật **Rigid**, hệ vật lý của model đích dựng lại với các thân/khớp được ghép. Có thể gỡ mesh và dữ liệu vật lý nhập cùng nó.
+- Có thể gỡ từng mesh đã ghép trong danh sách **Mesh đã ghép**. Vật liệu và texture được sao chép sang mesh mới.
+- Giới hạn: không tạo xương mới; morph nhóm/flip, UV, material morph chưa được chuyển. Physics cần skeleton tương thích về tên xương và tư thế nghỉ; nên kiểm tra trong cảnh thực tế và lưu bản sao trước khi ghép.
+
 ## Kiểm thử
 ```
 node tests/mod-core.test.js
@@ -49,6 +59,13 @@ JSZIP_PATH=<đường dẫn thư mục jszip> node tests/mod-ui.smoke.js
 - Góc nhìn (FOV): chỉnh độ rộng camera.
 - Chia sẻ ảnh: chụp rồi mở bảng chia sẻ của Android (hoặc tải về nếu không hỗ trợ).
 - Tải tư thế `.vpd`: đặt góc xoay của các xương trùng tên trong model.
+
+## Model đầy đủ, kiểm tra cấu trúc và trang phục
+- Tab **Model** → **Kiểm tra cấu trúc model**: rà soát các nhóm xương đầu/mặt, thân/hông, tay và chân; đồng thời báo số đỉnh, mặt, xương, vật liệu và tham chiếu texture.
+- Đây là kiểm tra heuristic theo tên xương PMX, không phải chứng minh model không lỗi; model dùng tên xương tùy biến có thể hiện cảnh báo dù vẫn hợp lệ.
+- Tab **Trang phục**: thay đổi morph quần áo; tab **Vật liệu**: bật/tắt mesh/vật liệu riêng lẻ.
+- **＋ Thêm model** nạp thêm PMX để xem song song. Hiện chưa có chức năng tự ghép mesh quần áo từ nhiều PMX thành một skeleton duy nhất.
+- Xem trước 3D: kéo một ngón để xoay, thao tác hai ngón để phóng to/thu nhỏ và dời góc nhìn; nút **Tự xoay model** hỗ trợ quan sát liên tục.
 
 ## Mod từ cảnh
 - Quản lý Mod → Tạo mod từ cảnh: lưu màu, tư thế và góc nhìn hiện tại thành mod dữ liệu, xem trước rồi cài.
@@ -96,3 +113,70 @@ JSZIP_PATH=<đường dẫn thư mục jszip> node tests/mod-ui.smoke.js
 - Giải phóng geometry/material cũ khi dựng lại để giảm rò rỉ GPU.
 - Giảm antialias và pixel ratio trên điện thoại để hạ tải GPU.
 - Ghi rõ khi package chỉ có VB/FMT classic vì parser hiện chỉ dựng HSR BUF/IB.
+
+
+## v60 – Android Runtime Diagnostics
+- Thêm mô-đun chẩn đoán riêng `migoto-runtime.js`, không thay thế hoặc xóa bộ dựng 3DM hiện có.
+- Kiểm tra WebGL, WebAssembly, Worker, SharedArrayBuffer, WebGPU và trạng thái native bridge nếu host cung cấp.
+- Kiểm kê package: BUF/IB/VB/FMT/DDS/INI/shader, dung lượng và directive INI.
+- Báo rõ giới hạn: PWA/WebView Android không thể nạp DLL Windows hoặc hook Direct3D 11 như 3DMigoto gốc.
+- Không thực thi shader/INI, không inject vào tiến trình game và không giả lập native runtime.
+- `migoto-runtime.js` được thêm vào precache của Service Worker.
+
+## v68 – Preset mod 3DMigoto + BC7 offline
+- Mod dùng preset chọn bằng chuột trong game (vd `$demo_preset == 1/2/3`): tool tự nhận và dựng bảng PRESET ngay trong khung xem (dùng chính ảnh UI của mod), bấm là dựng lại đúng nhóm `drawindexed`.
+- Đọc đúng `[Constants]` khai báo nhiều lần, điều kiện `DRAW_TYPE`, và tự ghép texture `*Diffuse3.dds`.
+- `bc7.js`: giải mã BC7 thuần JS, chạy offline, so khớp từng byte với bộ giải mã chuẩn (`tests/bc7.test.js`).
+- Phím chỉ phục vụ UI trong game (ToggleUI, chuột) được ẩn khỏi menu.
+
+## v69 – Menu đầy đủ của mod Comilarex
+- Tool đọc logic nút bấm trong `[CommandListCheckMouse]` của .ini rồi dựng bảng menu trong khung xem: lưới nút trang phục (icon từ `Resources`, chấm hiển thị trạng thái, nút xoay vòng nhiều trạng thái), hàng nút chức năng (ngẫu nhiên / mặc đủ / cởi hết / lưu) và credit.
+- Mỗi lần bấm, tool chạy đúng các lệnh gán biến trong .ini (`$x = $x + 1`, `if/else`, `run = CommandList...`, `random`) rồi dựng lại mesh.
+- Biến `persist` được nhớ theo từng mod (localStorage). Nút chỉ đổi giao diện trong game (ToggleUI, kiểu mở menu) được ẩn.
+- Nếu .ini không theo cấu trúc trên, tool vẫn có nút PRESET ở thanh bên cho các biến chọn nhóm.
+
+
+## v70 – XXMI Android Companion
+
+- Thêm bảng XXMI trong màn hình 3DMigoto, với danh mục GIMI, WWMI, ZZMI, SRMI, HIMI và EFMI lấy theo metadata repository trong mã nguồn XXMI Launcher.
+- Phân tích package ZIP trên Android: thống kê file, BUF/IB/VB/FMT, DDS, INI, TextureOverride, ShaderOverride, CommandList, Resource và drawindexed.
+- Kiểm tra các `filename` trong Resource section để cảnh báo tài nguyên có thể thiếu.
+- Chuyển trực tiếp ZIP đã chọn vào tab Mod của bộ dựng 3DMigoto hiện có.
+- Xuất báo cáo JSON; giới hạn ZIP đầu vào 512 MiB, tối đa 20.000 file và 1.5 GiB dung lượng giải nén ước tính.
+- Giới hạn được công khai: không cài/chạy importer Windows, DLL, hook Direct3D 11 hoặc khởi chạy game trên Android. Các thao tác đó vẫn cần Windows và XXMI Launcher native.
+- Kiểm thử mới: `tests/xxmi-android.test.js` (catalog, ZIP/INI và kiểm tra resource).
+
+
+## v74 – Menu điều khiển mod Comilarex / AhaSkin
+
+- Sửa bộ phân tích menu `.ini`: duyệt đệ quy các nhánh `cursor_y` / `cursor_x` lồng trong `if $ToggleMaxN`, thay vì chỉ tìm ở cấp đầu.
+- Lọc các nút placeholder chỉ điều khiển giao diện và biến tạm; không đưa chúng thành nút trang phục.
+- Lấy đúng icon từ `CommandListDrawButton_N` → `ResourceButton_N` → `Resources/*.png`.
+- Giữ các thao tác chân menu: ngẫu nhiên, mặc đủ, cởi hết và ba ô lưu; ẩn nút chỉ mở/đóng UI của game.
+- Đã kiểm tra trực tiếp `AhaSkin1_Winter_Wonderland_V1_00/AhaSkin1/AhaSkin1.ini`: nhận diện 12 nút trang phục (váy, chân váy, quần short, tay áo, vòng cổ, đai đùi, kính, phụ kiện đầu, giày, trăng, hình xăm, đồ lót) và 6 nút chức năng.
+- Menu chạy trong bộ xem trước 3DMigoto của Vân Nguyệt Các bằng cách cập nhật biến INI và dựng lại mesh. Đây không phải inject vào game; Android PWA không thể chạy DLL/hook Direct3D 11 của XXMI Windows.
+
+### Thử với AhaSkin1 Winter Wonderland
+
+1. Mở **3DM** → tab **Mod** → chọn ZIP `AhaSkin1_Winter_Wonderland_V1_00.zip`.
+2. Khi gói được phân tích, mở phần xem trước; menu Comilarex/AhaSkin sẽ xuất hiện trong khung xem.
+3. Chạm các icon để chuyển trạng thái từng phần; hàng dưới có Ngẫu nhiên, Mặc đủ, Cởi hết và Lưu 1–3.
+4. Nếu muốn xem đủ đầu/mặt cùng body, nạp dump nhân vật gốc tương ứng ở tab **Gốc**.
+
+Menu trong ứng dụng điều khiển biến lựa chọn của mod để dựng lại bản xem trước. Nó không gửi lệnh vào tiến trình game và không thay thế menu chạy thật trong XXMI trên Windows.
+
+## v75 – Chế độ mượt tự thích ứng
+
+- Thêm **Cài đặt → Chế độ mượt**.
+- Ước lượng cấu hình thiết bị qua `navigator.deviceMemory`, `navigator.hardwareConcurrency` và loại màn hình; chọn mức chất lượng Thấp/Vừa/Cao tương ứng.
+- Tắt bóng đổ, Bloom, Rim và Sphere khi bật để giảm tải GPU; giữ nguyên dữ liệu model và mesh.
+- Theo dõi thời gian khung hình: tự giảm pixel ratio khi FPS thấp và tăng lại từ từ khi máy ổn định.
+- Lưu trạng thái chế độ mượt qua lần mở ứng dụng; ghi nhớ thiết lập đồ họa trước đó để khôi phục khi tắt.
+- Nâng cache service worker lên `vnc-v75`.
+- Kiểm thử: `tests/smooth-mode.smoke.js`; toàn bộ suite không phụ thuộc JSZip đạt. Các suite cần JSZip được đánh dấu SKIP khi môi trường không có thư viện.
+
+### Phạm vi tương thích model
+
+- MMD: ứng dụng đã có bộ xem PMX/PMD, VMD, VPD, IK và physics PMX; ghép mesh trang phục hoạt động trong bộ xem trước khi skeleton tương thích.
+- Koikatsu: chưa có importer native cho scene/character card hoặc định dạng Unity của Koikatsu. Chỉ có thể làm việc với tài sản đã được chuyển đổi/xuất sang định dạng mà ứng dụng hỗ trợ (ví dụ PMX); không tuyên bố tương thích đầy đủ Koikatsu.
+- Chế độ mượt là tối ưu hiển thị trong trình duyệt, không làm thay đổi độ phân giải hay chất lượng file model gốc.

@@ -152,7 +152,10 @@ canvas{-webkit-touch-callout:none}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="migoto-runtime.js"></script>
-<script src="3dmigoto.js"></script>
+<script src="bc7.js"></script>
+<script src="gimi.js"></script>
+<script src="skin.js"></script>
+<script src="3dmigoto.js"></script><script src="xxmi-android.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/inflate.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/FBXLoader.js"></script>
@@ -423,43 +426,44 @@ window.__vncRenderer=R;
 window.__vncGetModels=()=>MS;
 
 window.__vncApply3dmBody=function(srcGroup){
-  if(!srcGroup||!MS.length){hint('Chưa có model PMX đang mở. Hãy mở PMX gốc trước.');return false}
-  const m=MS[AI>=0?AI:0];
-  if(!m||!m.mesh){hint('Model hiện tại không hợp lệ.');return false}
-  // Remove previous applied body overlay
-  if(m._3dmBody){sc.remove(m._3dmBody);m._3dmBody=null}
-  // Hide original body-like meshes by material/name heuristic
-  const hideRe=/body|dress|cloth|outfit|hair|发|髪|服装|体|胴|裙/i;
-  (m.mats||[]).forEach((mat,i)=>{
-    const n=(mat.name||'')+(mat.userData&&mat.userData.name||'');
-    if(hideRe.test(n)){mat.visible=false;mat.userData._3dmHidden=true}
-  });
-  // Also try mesh groups if any
-  m.mesh.traverse(o=>{
-    if(o.isMesh&&hideRe.test(o.name||'')){o.visible=false;o.userData._3dmHidden=true}
-  });
-  const g=srcGroup.clone(true);
-  g.name='3dmigoto-body-overlay';
-  // Scale/position roughly to match PMX (PMX is usually Y-up, cm scale ~10-20 units height)
-  // User can adjust later; center on model
-  const box=new THREE.Box3().setFromObject(m.mesh);
-  const c=box.getCenter(new THREE.Vector3());
-  const s=box.getSize(new THREE.Vector3());
-  const gb=new THREE.Box3().setFromObject(g);
-  const gc=gb.getCenter(new THREE.Vector3());
-  const gs=gb.getSize(new THREE.Vector3());
-  const scale=gs.y>0.001?(s.y*0.92)/gs.y:1;
-  g.scale.setScalar(scale);
-  g.position.set(c.x-gc.x*scale, c.y-gc.y*scale, c.z-gc.z*scale);
-  sc.add(g);
-  m._3dmBody=g;
-  dirty=true;
-  msg.textContent='Đã áp Body+Hair 3DMigoto lên model (overlay). Face/xương/VMD vẫn từ PMX. Body/Hair gốc đã ẩn.';
+  if(!srcGroup||!MS.length){hint('Hãy mở model PMX của đúng nhân vật trước.');return false}
+  const m=MS[AI>=0?AI:0],mesh=m&&m.mesh;
+  if(!mesh||!mesh.skeleton){hint('Model hiện tại không có xương.');return false}
+  const src=srcGroup.children.filter(c=>c.userData.source==='mod'&&c.visible);
+  if(!src.length)return false;
+  const G=mesh.geometry,P0=G.attributes.position.array,SI=G.attributes.skinIndex,SW=G.attributes.skinWeight;
+  const all=[];for(const c of src){const a=c.geometry.attributes.position.array,ix=c.geometry.index.array;for(const i of ix)all.push(a[i*3],a[i*3+1],a[i*3+2])}
+  const f=VNCSkin.fit(P0,all);
+  if(!f||f.err>0.6){hint('Mod không khớp model này (khác nhân vật hoặc khác dáng).');return false}
+  window.__vncClear3dmBody();
+  const near=VNCSkin.grid(P0,0.5),grp=new THREE.Group(),used=[];
+  for(const c of src){
+    const geo=c.geometry.clone(),p=geo.attributes.position.array,nr=geo.attributes.normal.array,n=p.length/3,si=new Uint16Array(n*4),sw=new Float32Array(n*4);
+    for(let v=0;v<n;v++){
+      p[v*3]*=f.s*f.sx;p[v*3+1]=p[v*3+1]*f.s+f.dy;p[v*3+2]*=f.s*f.sz;nr[v*3]*=f.sx;nr[v*3+2]*=f.sz;
+      let j=near(p[v*3],p[v*3+1],p[v*3+2],8).i;if(j<0)j=0;
+      for(let k=0;k<4;k++){si[v*4+k]=SI.getComponent(j,k);sw[v*4+k]=SW.getComponent(j,k)}
+    }
+    geo.setAttribute('skinIndex',new THREE.BufferAttribute(si,4));geo.setAttribute('skinWeight',new THREE.BufferAttribute(sw,4));
+    for(const i of geo.index.array)used.push(p[i*3],p[i*3+1],p[i*3+2]);
+    const mat=c.material.clone();mat.skinning=true;
+    const o=new THREE.SkinnedMesh(geo,mat);o.name=c.name;o.frustumCulled=false;o.bind(mesh.skeleton,mesh.matrixWorld);grp.add(o);
+  }
+  /* ẩn vật liệu PMX nào đã bị mod phủ phần lớn (tóc, mặt không có trong mod thì giữ) */
+  const cover=VNCSkin.grid(used,0.5),ix=G.index?G.index.array:null;
+  for(const gr of G.groups){
+    const mat=(m.mats||[])[gr.materialIndex];if(!mat||!mat.visible)continue;
+    let hit=0,tot=0;
+    for(let t=gr.start;t<gr.start+gr.count;t+=7){const i=ix?ix[t]:t;tot++;const q=cover(P0[i*3],P0[i*3+1],P0[i*3+2],1);if(q.d<0.3)hit++}
+    if(tot&&hit/tot>0.6){mat.visible=false;mat.userData._3dmHidden=true}
+  }
+  mesh.add(grp);m._3dmBody=grp;dirty=true;
+  msg.textContent='Đã gắn mod vào xương model. Bật VMD để xem chuyển động.';
   return true;
 };
 window.__vncClear3dmBody=function(){
   for(const m of MS){
-    if(m._3dmBody){sc.remove(m._3dmBody);m._3dmBody=null}
+    if(m._3dmBody){m._3dmBody.parent&&m._3dmBody.parent.remove(m._3dmBody);m._3dmBody=null}
     (m.mats||[]).forEach(mat=>{if(mat.userData&&mat.userData._3dmHidden){mat.visible=true;delete mat.userData._3dmHidden}});
     if(m.mesh)m.mesh.traverse(o=>{if(o.userData&&o.userData._3dmHidden){o.visible=true;delete o.userData._3dmHidden}});
   }
@@ -496,8 +500,10 @@ catch(e){hint('Không chụp được, thử mức thấp hơn')}
 finally{R.setPixelRatio(op);R.setSize(w,h);sc.background=ob;dirty=true}return ok}
 $('#bshot').onclick=shotRun;
 let PRq=Math.min(devicePixelRatio,2),ft=16,fc=0,lt=performance.now(),QI=0;
-function adapt(){const n=performance.now(),dt=n-lt;lt=n;if(INSPECT||QI||dt>250||LD||document.hidden||REC){fc=0;return}ft=ft*.95+dt*.05;if(++fc<90)return;fc=0;
-if(ft>30&&PRq>.75){PRq=Math.max(.75,PRq-.25);R.setPixelRatio(PRq);R.setSize(innerWidth,innerHeight);ft=16}}
+function adapt(){const n=performance.now(),dt=n-lt;lt=n;if(INSPECT||dt>250||LD||document.hidden||REC){fc=0;return}ft=ft*.95+dt*.05;if(++fc<90)return;fc=0;
+if(SMOOTH){if(ft>25&&PRq>.65){PRq=Math.max(.65,PRq-.1);R.setPixelRatio(PRq);R.setSize(innerWidth,innerHeight);ft=16}
+else if(ft<17&&PRq<Math.min(devicePixelRatio,1.5)){PRq=Math.min(Math.min(devicePixelRatio,1.5),PRq+.05);R.setPixelRatio(PRq);R.setSize(innerWidth,innerHeight)}return}
+if(QI||ft<=30)return;if(PRq>.75){PRq=Math.max(.75,PRq-.25);R.setPixelRatio(PRq);R.setSize(innerWidth,innerHeight);ft=16}}
 /* ---------- Chế độ Soi (Inspect) ---------- */
 let INSPECT=false,_inspSave=null;
 function toggleInspect(on){
@@ -525,7 +531,7 @@ dirty=true;if(P)show()}
 
 /* ---------- cài đặt, chất lượng, panel kéo được ---------- */
 const SET=(()=>{try{return JSON.parse(localStorage.getItem('pmxset')||'{}')||{}}catch(e){return{}}})();
-function saveSet(){SET.toon=TOON;SET.out=OUTI;SET.sdef=SDEFON;SET.auto=auto;SET.q=QI;SET.rb=RBON;try{localStorage.setItem('pmxset',JSON.stringify(SET))}catch(e){}}
+function saveSet(){SET.toon=TOON;SET.out=OUTI;SET.sdef=SDEFON;SET.auto=auto;SET.q=QI;SET.rb=RBON;SET.smooth=!!SMOOTH;try{localStorage.setItem('pmxset',JSON.stringify(SET))}catch(e){}}
 const QL=[['Tự động',0,0],['Thấp',.75,512],['Vừa',1,1024],['Cao',Math.min(devicePixelRatio,2),2048],['Cực cao',Math.min(devicePixelRatio,3),4096]];
 function setQ(i,quiet){QI=i;const q=QL[i];TMAX=q[2]||TMAX0;PRq=i?q[1]:Math.min(devicePixelRatio,2);ft=16;fc=0;R.setPixelRatio(PRq);R.setSize(innerWidth,innerHeight);
 $('#bq').textContent='Chất lượng: '+q[0];if(!quiet){const nd=MS.some(needTex);hint('Chất lượng: '+q[0]+(i?'':' (tự giảm khi lag)')+(nd?' – đang nạp lại texture...':' – texture áp dụng khi nạp model sau'));if(nd)reloadTex();else applyAniso()}saveSet()}
@@ -547,6 +553,39 @@ saveA();if(ai>=0&&MS[ai]){AI=ai;putM(MS[ai]);buildUI();show()}
 if(n)hint('Đã nạp lại texture cho '+n+' model')}
 catch(e){hint('Lỗi nạp lại texture: '+e.message)}
 finally{RLD=0}}
+/* Chế độ mượt: chọn mức đồ hoạ theo cấu hình thiết bị, tắt hiệu ứng đắt và tự hạ DPR khi FPS giảm. */
+let SMOOTH=!!SET.smooth,SMOOTH_SAVED=SET.smoothPrev||null;
+function smoothTier(){
+  const mem=Number(navigator.deviceMemory)||0,cores=Number(navigator.hardwareConcurrency)||0;
+  const mobile=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)||Math.min(innerWidth,innerHeight)<600;
+  if((mem&&mem<=3)||(cores&&cores<=4))return 1;
+  if((mem&&mem<=6)||(cores&&cores<=6)||mobile)return 2;
+  return 3;
+}
+function smoothLabel(){const b=$('#bsmooth');if(b){b.textContent='Chế độ mượt: '+(SMOOTH?'bật':'tắt');b.classList.toggle('on',SMOOTH)}}
+function setSmooth(on,quiet){
+  on=!!on;if(on===SMOOTH){smoothLabel();return}
+  if(on){
+    SMOOTH_SAVED=SMOOTH_SAVED||{q:QI,shd:!!SHD,blm:BLM|0,rim:RIMS.indexOf(RIMU.value),sph:!!SPHON,tt:!!TTON};SET.smoothPrev=SMOOTH_SAVED;
+    SMOOTH=true;const tier=smoothTier();setQ(tier,true);
+    if(SHD)$('#bshd').click();
+    if(BLM){BLM=0;SET.blm=0;if(BLP){BLP.dispose();BLP=null}lbS()}
+    if(RIMU.value>0){RIMU.value=0;SET.rim=0;rimSync();lbS()}
+    if(SPHON){SPHON=false;sphApply();lbT()}
+    if(!quiet)hint('Chế độ mượt bật · cấu hình '+(tier===1?'nhẹ':tier===2?'trung bình':'khá')+' · tự giảm tải khi FPS thấp');
+  }else{
+    SMOOTH=false;
+    if(SMOOTH_SAVED){const v=SMOOTH_SAVED;setQ(v.q,true);
+      if(!!SHD!==v.shd)$('#bshd').click();
+      if(BLM!==v.blm){BLM=v.blm;SET.blm=BLM;if(BLM&&!cmpInit())BLM=0;lbS()}
+      RIMU.value=RIMS[Math.max(0,v.rim)]||0;SET.rim=Math.max(0,v.rim);rimSync();lbS();
+      SPHON=v.sph;sphApply();TTON=v.tt;tonApply();lbT();SMOOTH_SAVED=null;SET.smoothPrev=null;
+    }
+    if(!quiet)hint('Đã tắt chế độ mượt · khôi phục thiết lập đồ hoạ trước đó');
+  }
+  smoothLabel();saveSet();dirty=true;
+}
+
 $('#bq').onclick=()=>setQ((QI+1)%QL.length);
 ['#btoon','#bout','#bsdef','#bauto'].forEach(id=>$(id).addEventListener('click',()=>setTimeout(saveSet,0)));
 const uiEl=$('#ui'),gripEl=$('#grip');
@@ -710,6 +749,8 @@ recBtnHTML=brec.innerHTML;
 const G=[['Hiển thị',['btoon','bout','bsdef','blit','bq','bcs','bshd','bblm','brim','bsph','btt']],['Nội dung',['b18','btr','btl']],['Tạo dáng',['bauto','bik','brot','bdot','bph','brb','breset']],['Chuyển động',['bvmd','bcam','bsw']]];
 G.forEach(([t,ids])=>{const h=document.createElement('h4');h.textContent=t;const g=document.createElement('div');g.className='g';
 ids.forEach(id=>{const b=document.getElementById(id);if(!b)return;if(b.querySelector('svg')&&!b.querySelector('em')){const e=document.createElement('em');e.style.fontStyle='normal';e.textContent=b.title||b.getAttribute('aria-label')||'';b.append(e)}g.append(b)});mn.append(h,g)});
+const smoothBtn=document.createElement('button');smoothBtn.id='bsmooth';smoothBtn.type='button';smoothBtn.textContent='Chế độ mượt: '+(SMOOTH?'bật':'tắt');smoothBtn.classList.toggle('on',SMOOTH);smoothBtn.title='Tự chọn chất lượng theo RAM/CPU, giảm hiệu ứng nặng và tự điều chỉnh độ phân giải khi FPS thấp';smoothBtn.onclick=()=>setSmooth(!SMOOTH,false);mn.children[1].append(smoothBtn);
+
 const PRE={'Nhẹ':{toon:1,out:1,sdef:0,q:1,shd:0,blm:0,rim:0,sph:0,tt:1},'Cân bằng':{toon:1,out:1,sdef:1,q:0,shd:0,blm:0,rim:1,sph:1,tt:1},'Đẹp nhất':{toon:1,out:1,sdef:1,q:3,shd:1,blm:1,rim:2,sph:1,tt:1}};
 const applyPre=n=>{const p=PRE[n],st=(get,id,t)=>{const b=document.getElementById(id);for(let i=0;b&&i<4&&get()!==t;i++)b.click()};
 try{st(()=>TOON?1:0,'btoon',p.toon);st(()=>OUTI,'bout',p.out);st(()=>SDEFON?1:0,'bsdef',p.sdef);if(QI!==p.q)setQ(p.q,false);
@@ -858,6 +899,8 @@ else if(m.type==2)for(const [b,t,q] of m.it){const B=bones[b];if(!B)continue;B.p
 else if(m.type==8)for(const [mi,op,d] of m.it){const T=mi<0?mats.map((_,k)=>k):[mi];for(const k of T){for(let c=0;c<4;c++){if(op==0)mul[k][c]*=1+(d[c]-1)*w;else ad[k][c]+=d[c]*w}}}});
 for(const k in PR){const r=PR[k],B=bones[k];if(B&&(r[0]||r[1]||r[2]))B.quaternion.multiply(uq.setFromEuler(new THREE.Euler(r[0]*DG,r[1]*DG,r[2]*DG,'XYZ')))}
 if(P.anim&&P.ni)ccdIK();
+/* Morph xương từ các bộ trang phục đã ghép: áp dụng sau khi reset xương gốc. */
+(targetMergedMorphs()).forEach(({item,weights})=>{for(const m of item.boneMorphs||[]){const w=weights[m.name]||0;if(!w)continue;for(const [bi,t,q] of m.it){const B=bones[bi];if(!B)continue;B.position.x+=t[0]*w;B.position.y+=t[1]*w;B.position.z+=t[2]*w;mq.set(q[0],q[1],q[2],q[3]);tq.copy(id).slerp(mq,Math.min(w,1));B.quaternion.multiply(tq)}}});
 grantPass(false);
 solveIK();if(fv)geo.attributes.position.needsUpdate=true;if(fu)geo.attributes.uv.needsUpdate=true;
 mats.forEach((mm,k)=>{const d=P.mt[k].d,c=j=>Math.min(1,Math.max(0,d[j]*mul[k][j]+ad[k][j]));
@@ -911,14 +954,65 @@ const extra=[];P.mo.forEach((m,i)=>{if(used.has(i))return;if(m.type===8||CLOTH_K
 if(extra.length)groups.push({label:'Khác (tự nhận)',ids:extra,ad:false});
 return groups}
 function preset(k){mHistPush();W.fill(0);P.mt.forEach((m,i)=>P.userVis[i]=!(!ADULT&&isAdMat(m.name)));
+const tip=document.createElement('div');tip.style.cssText='font-size:12px;opacity:.78;padding:2px 0 8px';tip.textContent='Có thể bật/tắt morph, ghép mesh từ PMX khác vào skeleton đích (khớp tên xương), và quản lý mesh đã ghép ở phần trên.';L.append(tip);
 const G=detectClothGroups();
 if(k==='outer'){// Cởi lớp ngoài: ẩn váy/áo ngoài, phụ kiện, giữ áo trong + đồ lót
 G.forEach(g=>{if(/váy|áo ngoài|khăn|trang sức|bốt|giày|tay áo|găng|phụ kiện|outer|dress|jacket|coat|glove|boot|shoe|shawl|cape/i.test(g.label))g.ids.forEach(i=>{W[i]=1})})}
 if(k==='under'){G.forEach(g=>{if(!/áo lót|quần lót|bra|panty|underwear|lingerie/i.test(g.label))g.ids.forEach(i=>{W[i]=1})})}
 if(k==='nude'){G.forEach(g=>g.ids.forEach(i=>{W[i]=1}));P.mt.forEach((m,i)=>{if(/絲襪|高跟鞋|sock|stocking|boot|shoe|heel/i.test(m.name))P.userVis[i]=false})}
 mHistPush();dirty=true;const label={all:'Mặc đủ',outer:'Cởi lớp ngoài',under:'Chỉ đồ lót',nude:'Nude'}[k]||k;hint('Trang phục: '+label);show()}
+/* Morph xương nhập từ trang phục được lưu riêng để không sửa morph gốc của nhân vật. */
+function targetMergedMorphs(){const m=MS[AI];return(m&&m.mergedClothes||[]).map(item=>({item,weights:item.boneMorphWeights||{}}))}
+function rebuildMergedPhysics(target){if(!target||!target.P)return;const Q=target.P;if(Q.rbp){rbFree(Q);Q.rbp=null}const rb=(Q._vncBaseRB||[]).slice(),jt=(Q._vncBaseJT||[]).slice();(target.mergedClothes||[]).forEach(item=>{const ph=item.physics;if(!ph||!ph.rb.length)return;const off=rb.length;rb.push(...ph.rb);ph.jtLocal.forEach(j=>{if(ph.rbLocalMap.has(j.a)&&ph.rbLocalMap.has(j.b))jt.push({...j,a:off+ph.rbLocalMap.get(j.a),b:off+ph.rbLocalMap.get(j.b)})})});Q.rb=rb;Q.jt=jt;Q.rbFail=0;Q.ph=null}
+/* Ghép mesh quần áo PMX vào skeleton đích, gồm morph đỉnh/xương và rigid-body metadata. */
+function mergePMXClothes(sourceIndex){
+  const target=MS[AI],source=MS[sourceIndex];
+  if(!target||!source||!target.P||!source.P||target.P.fx||source.P.fx||!target.mesh||!source.mesh||!target.mesh.skeleton||!source.mesh.skeleton){hint('Chỉ ghép được giữa hai model PMX có skeleton.');return}
+  if(target===source){hint('Hãy chọn một model khác làm nguồn trang phục.');return}
+  const dst=target.P.bn||[],src=source.P.bn||[],byName=new Map(),ambiguous=new Set();
+  dst.forEach((b,i)=>{const n=String(b.name||'');if(byName.has(n))ambiguous.add(n);else byName.set(n,i)});
+  if(ambiguous.size){hint('Skeleton đích có tên xương trùng nhau; không thể ánh xạ an toàn.');return}
+  const remap=new Int32Array(src.length);let missing=[];
+  src.forEach((b,i)=>{const n=String(b.name||'');remap[i]=byName.has(n)?byName.get(n):-1});
+  const sg=source.mesh.geometry,sa=sg.attributes,si=sa.skinIndex,sw=sa.skinWeight;
+  if(!sa.position||!si||!sw||!sg.index){hint('Mesh nguồn thiếu position/skinIndex/skinWeight/index; không thể ghép.');return}
+  for(let v=0;v<si.count;v++)for(let k=0;k<4;k++)if(sw.getComponent(v,k)>1e-6){const bi=si.getComponent(v,k);if(bi>=remap.length||remap[bi]<0)missing.push(src[bi]?src[bi].name:'bone#'+bi)}
+  if(missing.length){hint('Thiếu '+new Set(missing).size+' xương tương ứng ở model đích: '+[...new Set(missing)].slice(0,4).join(', ')+(new Set(missing).size>4?'…':'')+'. Không ghép để tránh mesh biến dạng.');return}
+  const geometry=sg.clone(),idx=geometry.attributes.skinIndex;
+  for(let v=0;v<idx.count;v++)for(let k=0;k<4;k++){const old=idx.getComponent(v,k);idx.setComponent(v,k,old<remap.length&&remap[old]>=0?remap[old]:0)}
+  idx.needsUpdate=true;geometry.computeBoundingSphere();
+  const sourceMaterials=Array.isArray(source.mats)?source.mats:[source.mats],materials=sourceMaterials.map(m=>{const c=m.clone();['map','alphaMap','aoMap','bumpMap','normalMap','emissiveMap','roughnessMap','metalnessMap','gradientMap'].forEach(k=>{if(m[k]&&m[k].clone)c[k]=m[k].clone()});return c});
+  /* Nhập morph đỉnh dưới dạng morph target tương đối của riêng mesh trang phục. */
+  const vertexMorphs=(source.P.mo||[]).filter(m=>m.type===1&&m.it&&m.it.length);
+  const morphNames=[],morphAttrs=[];vertexMorphs.forEach(m=>{const a=new Float32Array(sa.position.array);for(const [v,x,y,z] of m.it){if(v<0||v>=sa.position.count)continue;a[v*3]+=x;a[v*3+1]+=y;a[v*3+2]+=z}morphNames.push(m.name);morphAttrs.push(new THREE.Float32BufferAttribute(a,3))});
+  if(morphAttrs.length){geometry.morphAttributes.position=morphAttrs;geometry.morphTargetsRelative=true}
+  const garment=new THREE.SkinnedMesh(geometry,materials);garment.name='VNC merged clothing: '+source.name;garment.frustumCulled=false;garment.userData.vncMergedClothing=true;garment.userData.vncSource=source.name;
+  garment.morphTargetDictionary={};garment.morphTargetInfluences=[];morphNames.forEach((n,i)=>{garment.morphTargetDictionary[n]=i;garment.morphTargetInfluences[i]=0});
+  target.mesh.add(garment);target.mesh.updateMatrixWorld(true);garment.bind(target.mesh.skeleton,target.mesh.matrixWorld);
+  /* Ánh xạ morph xương và dữ liệu vật lý sang chỉ số xương của skeleton đích. */
+  const boneMorphs=(source.P.mo||[]).filter(m=>m.type===2&&m.it&&m.it.length).map(m=>({name:m.name,it:m.it.map(([b,t,q])=>[remap[b],t.slice(),q.slice()]).filter(x=>x[0]>=0)}));
+  const boneMorphWeights={};boneMorphs.forEach(m=>boneMorphWeights[m.name]=0);
+  const physics={rb:[],jtLocal:(source.P.jt||[]).slice(),rbLocalMap:new Map()};
+  (source.P.rb||[]).forEach((r,i)=>{if(r.bi===-1||(r.bi>=0&&r.bi<remap.length&&remap[r.bi]>=0)){physics.rbLocalMap.set(i,physics.rb.length);physics.rb.push({...r,bi:r.bi===-1?-1:remap[r.bi]})}});
+  if(!target.P._vncBaseRB){target.P._vncBaseRB=(target.P.rb||[]).slice();target.P._vncBaseJT=(target.P.jt||[]).slice()}
+  const item={mesh:garment,geometry,materials,source:source.name,vertices:sa.position.count,faces:sg.index.count/3,morphNames,boneMorphs,boneMorphWeights,physics};
+  target.mergedClothes=target.mergedClothes||[];target.mergedClothes.push(item);
+  if(physics.rb.length)rebuildMergedPhysics(target)
+  dirty=true;hint('Đã ghép mesh từ “'+source.name+'” vào “'+target.name+'”. '+sa.position.count.toLocaleString()+' đỉnh · '+(sg.index.count/3).toLocaleString()+' mặt.');show();
+}
+function removeMergedClothing(target,item){if(!target||!item)return;target.mesh.remove(item.mesh);item.geometry&&item.geometry.dispose();(item.materials||[]).forEach(m=>{['map','alphaMap','aoMap','bumpMap','normalMap','emissiveMap','roughnessMap','metalnessMap','gradientMap'].forEach(k=>m[k]&&m[k].dispose&&m[k].dispose());m.dispose()});target.mergedClothes=(target.mergedClothes||[]).filter(x=>x!==item);if(item.physics&&item.physics.rb&&item.physics.rb.length)rebuildMergedPhysics(target);dirty=true;hint('Đã gỡ mesh trang phục đã ghép.');show()}
 function clothUI(L){
 mHistBar(L);
+const mergeBox=document.createElement('section');mergeBox.style.cssText='padding:10px;margin:4px 0 12px;border:1px solid var(--bd);border-radius:12px';
+const mergeTitle=document.createElement('b');mergeTitle.textContent='Ghép trang phục từ PMX khác';mergeBox.append(mergeTitle);
+const mergeDesc=document.createElement('div');mergeDesc.style.cssText='font-size:12px;opacity:.78;padding:5px 0 8px';mergeDesc.textContent='Nạp model quần áo bằng ＋ Thêm model, chọn nhân vật đích, rồi ghép mesh nguồn vào skeleton đích. Tên xương phải khớp. Ghép hình học, skin weight, texture; nhập morph đỉnh/xương và rigid body có xương tương ứng. Xương mới không tự tạo; model nguồn cần tương thích skeleton.';mergeBox.append(mergeDesc);
+const candidates=MS.map((m,i)=>({m,i})).filter(x=>x.i!==AI&&!x.m.stage&&x.m.P&&!x.m.P.fx&&x.m.mesh&&x.m.mesh.skeleton);
+if(!P||P.fx||!mesh||!mesh.skeleton){mergeDesc.textContent='Hãy chọn một model PMX làm nhân vật đích trước.'}
+else if(!candidates.length){const empty=document.createElement('div');empty.textContent='Chưa có PMX nguồn. Bấm ＋ Thêm model để nạp model chứa trang phục.';empty.style.cssText='font-size:13px;opacity:.8';mergeBox.append(empty)}
+else{const select=document.createElement('select');select.style.cssText='width:100%;min-height:42px;margin:3px 0 8px';candidates.forEach(({m,i})=>{const o=document.createElement('option');o.value=i;o.textContent=m.name+' · '+(m.P.pos.length/3).toLocaleString()+' đỉnh';select.append(o)});const mergeBtn=document.createElement('button');mergeBtn.className='pri';mergeBtn.textContent='Ghép mesh vào model đang chọn';mergeBtn.style.cssText='min-height:44px;width:100%';mergeBtn.onclick=()=>mergePMXClothes(+select.value);mergeBox.append(select,mergeBtn)}
+const merged=targetMerged=>(targetMerged&&targetMerged.mergedClothes)||[];
+const current=MS[AI];if(current&&merged(current).length){const h=document.createElement('div');h.style.cssText='font-weight:600;padding-top:9px';h.textContent='Mesh đã ghép ('+merged(current).length+')';mergeBox.append(h);merged(current).forEach(item=>{const r=document.createElement('div');r.className='r';const name=document.createElement('span');name.style.cssText='flex:1;font-size:13px';name.textContent=item.source+' · '+item.vertices.toLocaleString()+' đỉnh';const morphBox=document.createElement('div');morphBox.style.cssText='width:100%;padding:4px 0 8px';(item.morphNames||[]).forEach(n=>{const row=document.createElement('label');row.style.cssText='display:flex;align-items:center;gap:8px;font-size:12px;padding:3px 0';const title=document.createElement('span');title.textContent=n;title.style.cssText='flex:1;min-width:0;overflow-wrap:anywhere';const range=document.createElement('input');range.type='range';range.min='0';range.max='1';range.step='.01';range.value=item.mesh.morphTargetInfluences[item.mesh.morphTargetDictionary[n]]||0;range.style.width='42%';range.oninput=()=>{item.mesh.morphTargetInfluences[item.mesh.morphTargetDictionary[n]]=+range.value};row.append(title,range);morphBox.append(row)});(item.boneMorphs||[]).forEach(m=>{const row=document.createElement('label');row.style.cssText='display:flex;align-items:center;gap:8px;font-size:12px;padding:3px 0';const title=document.createElement('span');title.textContent=m.name+' (xương)';title.style.cssText='flex:1;min-width:0;overflow-wrap:anywhere';const range=document.createElement('input');range.type='range';range.min='-1';range.max='1';range.step='.01';range.value=item.boneMorphWeights[m.name]||0;range.style.width='42%';range.oninput=()=>{item.boneMorphWeights[m.name]=+range.value;dirty=true};row.append(title,range);morphBox.append(row)});if(morphBox.childNodes.length)mergeBox.append(morphBox);const rm=document.createElement('button');rm.textContent='Gỡ';rm.onclick=()=>removeMergedClothing(current,item);r.append(name,rm);mergeBox.append(r)})}
+L.append(mergeBox);
 const bar=document.createElement('div');bar.className='r';bar.style.cssText='flex-wrap:wrap;gap:8px;padding:4px 0 8px';
 const acts=[['Mặc đủ','all'],['Cởi ngoài','outer'],...(ADULT?[['Đồ lót','under'],['Nude','nude']]:[])];
 acts.forEach(([n,k])=>{const b=document.createElement('button');b.textContent=n;b.style.cssText='min-height:44px;padding:10px 14px;font-size:15px';b.onclick=()=>preset(k);bar.append(b)});
@@ -1333,7 +1427,7 @@ function saveA(){if(AI>=0&&MS[AI])Object.assign(MS[AI],snap())}
 function forAll(fn){if(!MS.length)return;saveA();const ai=AI;for(let i=0;i<MS.length;i++){putM(MS[i]);try{fn(i)}finally{Object.assign(MS[i],snap())}}putM(MS[ai])}
 function animN(){let n=0;for(const m of MS)if(m.P&&m.P.anim)n=Math.max(n,m.P.anim.n);return n}
 function camTrack(){if(P&&P.anim&&P.anim.cam&&P.anim.cam.length)return P.anim.cam;for(const m of MS){const c=m.P&&m.P.anim&&m.P.anim.cam;if(c&&c.length)return c}return null}
-function rmM(m){rbFree(m.P);sc.remove(m.mesh);if(m.P&&!m.P.fx){m.geo&&m.geo.dispose();(m.mats||[]).forEach(x=>{x.map&&x.map.dispose();x.userData&&x.userData.tt&&x.userData.tt.dispose();x.userData&&x.userData.sp&&x.userData.sp.dispose();x.dispose()});((m.mesh&&m.mesh.userData&&m.mesh.userData.om)||[]).forEach(x=>x.dispose())}}
+function rmM(m){rbFree(m.P);if(m.mergedClothes)m.mergedClothes.forEach(x=>{m.mesh&&m.mesh.remove(x.mesh);x.geometry&&x.geometry.dispose();(x.materials||[]).forEach(y=>y.dispose())});sc.remove(m.mesh);if(m.P&&!m.P.fx){m.geo&&m.geo.dispose();(m.mats||[]).forEach(x=>{x.map&&x.map.dispose();x.userData&&x.userData.tt&&x.userData.tt.dispose();x.userData&&x.userData.sp&&x.userData.sp.dispose();x.dispose()});((m.mesh&&m.mesh.userData&&m.mesh.userData.om)||[]).forEach(x=>x.dispose())}}
 function moveM(m,x){const dx=x-m.mesh.position.x;m.mesh.position.x=x;m.mesh.updateMatrixWorld(true);const Q=m.P;
 if(Q&&Q.ph)for(const s of Q.ph)s.p.x+=dx;if(Q&&Q.ik)for(const k in Q.ik)Q.ik[k].x+=dx;if(m===MS[AI])dirty=true;else m.dirty=true}
 function arrange(fit){const LL=MS.filter(m=>!m.stage),n=LL.length;if(!n)return;let h=0;for(const m of LL)h=Math.max(h,m.h||0);const sp=h*.65;
@@ -1354,6 +1448,28 @@ const n=i==AI?Math.min(i,MS.length-1):(i<AI?AI-1:AI);AI=n;putM(MS[n]);buildUI();
 function modelsUI(L){const mkb=(t,fn,c)=>{const b=document.createElement('button');b.textContent=t;b.onclick=fn;if(c)b.className=c;return b};
 const r0=document.createElement('div');r0.className='r';r0.style.flexWrap='wrap';
 r0.append(mkb('＋ Thêm model',()=>{ADDM=1;ADDSTAGE=false;$('#file').click()},'pri'),mkb('＋ Thêm sân khấu',()=>{ADDM=1;ADDSTAGE=true;$('#file').click()}),mkb('Xếp lại',()=>{MS.forEach(m=>m.xa=1);arrange(true);show()}));
+// Kiểm tra cấu trúc model đang chọn: heuristic theo tên xương PMX, không sửa dữ liệu model.
+const auditBtn=mkb('✓ Kiểm tra cấu trúc model',()=>{
+  const box=document.createElement('div');box.style.cssText='padding:10px;margin:6px 0;border:1px solid var(--bd);border-radius:10px;font-size:13px;line-height:1.55';
+  if(!P||P.fx||!P.bn){box.textContent='Model hiện tại không phải PMX có bộ xương để kiểm tra.';L.insertBefore(box,r0.nextSibling);return}
+  const names=P.bn.map(b=>String(b.name||''));
+  const groups=[
+    ['Đầu / mặt',/頭|head|face|eye|目|髪|hair/i],
+    ['Thân / hông',/上半身|下半身|胸|腰|spine|body|chest|hip|pelvis/i],
+    ['Tay trái',/左腕|左肩|左ひじ|左手首|left.?arm|left.?hand/i],
+    ['Tay phải',/右腕|右肩|右ひじ|右手首|right.?arm|right.?hand/i],
+    ['Chân trái',/左足|左ひざ|左足首|left.?leg|left.?foot/i],
+    ['Chân phải',/右足|右ひざ|右足首|right.?leg|right.?foot/i]
+  ];
+  const rows=groups.map(([label,re])=>({label,ok:names.some(n=>re.test(n))}));
+  const found=rows.filter(x=>x.ok).length, verts=P.pos?P.pos.length/3:0, faces=P.idx?P.idx.length/3:0;
+  const visible=(P.mt||[]).filter((m,i)=>P.userVis?P.userVis[i]!==false:true).length;
+  const title=document.createElement('b');title.textContent='Báo cáo model: '+found+'/'+rows.length+' nhóm xương nhận diện';box.append(title);
+  rows.forEach(x=>{const line=document.createElement('div');line.textContent=(x.ok?'✓ ':'⚠ ')+x.label+(x.ok?' — có':' — chưa nhận diện');box.append(line)});
+  const stats=document.createElement('div');stats.style.marginTop='6px';stats.textContent='Mesh: '+verts.toLocaleString()+' đỉnh · '+faces.toLocaleString()+' mặt · '+(P.bn.length||0)+' xương · '+(P.mt.length||0)+' vật liệu ('+visible+' đang hiện) · '+(P.tex.length||0)+' tham chiếu texture';box.append(stats);
+  const note=document.createElement('div');note.style.opacity='.75';note.style.marginTop='5px';note.textContent='Đây là kiểm tra cấu trúc dựa trên tên xương và metadata PMX; không thể xác nhận tuyệt đối chất lượng mesh, texture hoặc phụ kiện. Nhóm không nhận diện có thể do model dùng tên xương riêng.';box.append(note);
+  const old=L.querySelector('[data-vnc-audit]');if(old)old.remove();box.dataset.vncAudit='1';L.insertBefore(box,r0.nextSibling);
+},'pri');
 const lb=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=vmdAll;c.onchange=()=>{vmdAll=c.checked};lb.append(c,' VMD áp cho tất cả model');r0.append(lb);L.append(r0);
 const R0=Math.max(10,...MS.filter(x=>!x.stage).map(x=>x.h||10),10)*3;
 MS.forEach((m,i)=>{const r=document.createElement('div');r.className='r';
@@ -1616,6 +1732,8 @@ addEventListener('contextmenu',e=>{const t=e.target&&e.target.tagName;if(t!=='IN
   addEventListener('error',e=>{if(e&&e.message&&/ResizeObserver/.test(e.message))return;show('Có lỗi nhỏ: '+(e.message||'không rõ')+'. App vẫn chạy.')});
   addEventListener('unhandledrejection',e=>{const r=e.reason;show('Có tác vụ lỗi: '+((r&&r.message)||r||'không rõ')+'. App vẫn chạy.')});
 })();
+// Khôi phục chế độ mượt sau khi toàn bộ nút hiệu ứng và renderer đã sẵn sàng.
+if(SET.smooth){SMOOTH=false;setSmooth(true,true)}
 </script>
 <script src="mods/mod-core.js"></script>
 <script src="mods/mod-store.js"></script>
@@ -1631,5 +1749,6 @@ window.perfReport=function(name,TM){
 };
 </script>
 <script src="extras.js"></script>
+<script src="session.js"></script>
 <script src="mobile.js"></script>
 </body></html>

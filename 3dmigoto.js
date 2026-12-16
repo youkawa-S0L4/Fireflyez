@@ -116,6 +116,27 @@
 #migoto .runtime-card button{min-height:42px}
 #migoto #mg-x{position:fixed;top:max(8px,env(safe-area-inset-top));right:8px;z-index:101;width:44px;height:44px;padding:0;font-size:22px;line-height:1;background:#6651b8;border-color:#8b78df}
 #migoto .mh{padding-right:60px;min-height:52px}
+#migoto #mg-ui{position:absolute;top:10px;left:10px;z-index:3;width:max-content;max-width:calc(100% - 20px);box-sizing:border-box;background:#0b0f18e6;border:2px solid #fff;color:#fff;user-select:none;-webkit-user-select:none}
+#migoto #mg-ui .r1{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;border-bottom:2px solid #fff}
+#migoto #mg-ui .r1 img{height:22px;width:auto;max-width:62%;object-fit:contain}
+#migoto #mg-ui .gd{display:flex;flex-direction:column;gap:6px;padding:8px}
+#migoto #mg-ui .gr{display:flex;gap:6px}
+#migoto #mg-ui .pb{position:relative;width:56px;height:56px;padding:0;border:0;background:none;cursor:pointer;flex:none;color:#fff;font:700 13px system-ui}
+#migoto #mg-ui .pb img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#migoto #mg-ui .pb img.ic{inset:6px;width:calc(100% - 12px);height:calc(100% - 18px)}
+#migoto #mg-ui .pb .bg{opacity:.9}
+#migoto #mg-ui .pb .sel{display:none}
+#migoto #mg-ui .pb.on .sel{display:block}
+#migoto #mg-ui .pb .dots{position:absolute;left:0;right:0;bottom:4px;display:flex;justify-content:center;gap:3px;pointer-events:none}
+#migoto #mg-ui .pb .dots i{width:5px;height:5px;border-radius:50%;background:#fff5}
+#migoto #mg-ui .pb .dots i.on{background:#fff}
+#migoto #mg-ui .pb:focus-visible,#migoto #mg-ui .sb:focus-visible{outline:2px solid #8b78df;outline-offset:2px}
+#migoto #mg-ui .r3{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 8px;border-top:2px solid #fff}
+#migoto #mg-ui .fl{display:flex;gap:4px}
+#migoto #mg-ui .sb{width:32px;height:28px;padding:2px;border:1px solid #fff8;border-radius:5px;background:#1e293b;color:#fff;font:700 12px system-ui;cursor:pointer}
+#migoto #mg-ui .sb img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+#migoto #mg-ui .r3 .cr{height:18px;width:auto}
+@media(max-width:600px){#migoto #mg-ui .pb{width:44px;height:44px}#migoto #mg-ui .r1 img{height:18px}}
 @media(max-width:900px),(pointer:coarse){
   #migoto .body{grid-template-columns:1fr;grid-template-rows:minmax(200px,42vh) minmax(0,1fr)}
   #migoto .side{border-left:0;border-top:1px solid #334155}
@@ -130,7 +151,7 @@
     root.id = 'migoto';
     root.innerHTML = `
 <header class="mh">
-  <strong>3DMigoto · v60 · Android Runtime / HSR / Genshin</strong>
+  <strong>3DMigoto + XXMI · v70 · Android / HSR / Genshin</strong>
   <button id="mg-close">Đóng</button>
 </header>
 <button id="mg-x" aria-label="Đóng" title="Đóng">✕</button>
@@ -175,6 +196,7 @@
   </aside>
 </div>`;
     document.body.append(root);
+    if (window.VNCXXMIAndroid) window.VNCXXMIAndroid.attach(root);
     $('#mg-close').onclick = close;
     $('#mg-x').onclick = close;
     addEventListener('keydown', e => { if (e.key === 'Escape' && root.classList.contains('on')) close(); });
@@ -370,34 +392,147 @@
       find.append(b);
     }
   }
+  function renderPartMenu() {
+    let box = $('#mg-parts');
+    if (!box) { box = document.createElement('div'); box.id = 'mg-parts'; box.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px'; $('#mg-stats').after(box); }
+    box.textContent = 'Menu mod (bật/tắt phần):';
+    for (const mesh of modelRoot.children) {
+      const b = document.createElement('button');
+      const paint = () => { b.textContent = (mesh.visible ? '✓ ' : '✕ ') + mesh.name; };
+      b.type = 'button'; paint();
+      b.onclick = () => { mesh.visible = !mesh.visible; paint(); if (applied) applyToPMX(true); };
+      box.append(b);
+    }
+    if (!filesMod.length) renderHunt(box);
+  }
+
+  // Săn hash IB trên dump gốc: phần đang chọn biến mất, giống marking mặc định của 3DMigoto
+  function renderHunt(box) {
+    const list = modelRoot.children.filter(m => m.userData.hash);
+    if (!list.length) return;
+    let i = -1;
+    const info = document.createElement('div'); info.style.width = '100%';
+    const step = d => {
+      if (i >= 0) list[i].visible = true;
+      i = i < 0 ? (d > 0 ? 0 : list.length - 1) : (i + d + list.length) % list.length;
+      list[i].visible = false;
+      info.textContent = 'IB ' + (i + 1) + '/' + list.length + ': ' + list[i].userData.hash + ' · ' + list[i].name;
+    };
+    const btn = (label, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.onclick = fn; box.append(b); };
+    btn('◀ IB trước', () => step(-1));
+    btn('IB sau ▶', () => step(1));
+    btn('Chép hash', () => { if (i >= 0) navigator.clipboard.writeText(list[i].userData.hash).then(() => log('Đã chép ' + list[i].userData.hash), () => log('Không chép được, hãy chép tay.')); });
+    box.append(info);
+  }
+
+  // Bảng PRESET giống bảng vẽ trong game: dùng chính ảnh UI của mod (pre1.png, mod_name_image.png, button.png...)
+  const uiUrl = new Map();
+  function modImg(name) {
+    const f = filesMod.find(x => (x.name || '').toLowerCase() === name.toLowerCase());
+    if (!f) return null;
+    if (!uiUrl.has(f)) { const u = URL.createObjectURL(f); uiUrl.set(f, u); }
+    return uiUrl.get(f);
+  }
+  const FOOT = [['randomize', 'Ngẫu nhiên'], ['fully_dress', 'Mặc đủ'], ['fully_undress', 'Cởi hết'], ['save1', 'Lưu 1'], ['save2', 'Lưu 2'], ['save3', 'Lưu 3']];
+  const modIni = () => (filesMod.find(f => /\.ini$/i.test(f.name)) || {}).name || '';
+  function savePersist() {
+    if (!gimiMenu) return;
+    try {
+      const o = {}; for (const v of gimiMenu.persist) if (v in gimiVars && !/^\$(cm_|ui_|mouse|menu)/i.test(v)) o[v] = gimiVars[v];
+      localStorage.setItem('vnc3dm:' + modIni(), JSON.stringify(o));
+    } catch (e) {}
+  }
+  function restorePersist() {
+    try { Object.assign(gimiVars, JSON.parse(localStorage.getItem('vnc3dm:' + modIni()) || '{}')); } catch (e) {}
+  }
+  // Bảng menu giống bảng vẽ trong game: nút bật/tắt (có chấm trạng thái), nút ngẫu nhiên / mặc đủ / cởi hết / lưu
+  function renderMenuPanel() {
+    const view = $('#mg-view'); if (!view) return;
+    let box = $('#mg-ui'); if (box) box.remove();
+    const mn = gimiMenu; if (!mn) return;
+    box = document.createElement('div'); box.id = 'mg-ui';
+    box.addEventListener('pointerdown', e => e.stopPropagation());
+    box.addEventListener('wheel', e => e.stopPropagation());
+    const img = (src, alt, cls) => { const i = document.createElement('img'); i.src = src; i.alt = alt || ''; i.draggable = false; if (cls) i.className = cls; return i; };
+    const act = it => { mn.press(it, gimiVars); savePersist(); build({ keepCam: true, keepLog: true }); };
+    const r1 = document.createElement('div'); r1.className = 'r1';
+    const nm = modImg('mod_name_image.png'), kd = modImg('mod_kind_image.png');
+    if (nm) r1.append(img(nm, 'Mod')); if (kd) r1.append(img(kd, ''));
+    if (r1.children.length) box.append(r1);
+    const bs = mn.buttons;
+    if (bs.length) {
+      const gd = document.createElement('div'); gd.className = 'gd';
+      const rows = bs.length < 10 ? 1 : 2, per = Math.ceil(bs.length / rows);
+      for (let r = 0; r < rows; r++) {
+        const gr = document.createElement('div'); gr.className = 'gr';
+        bs.slice(r * per, (r + 1) * per).forEach((it, k) => {
+          const b = document.createElement('button'), n = r * per + k + 1;
+          b.type = 'button'; b.title = (it.icon || '').replace(/\.\w+$/, '') || ('Nút ' + n); b.setAttribute('aria-label', b.title);
+          const sel = !it.cycle && mn.same(it, gimiVars); b.className = 'pb' + (sel ? ' on' : '');
+          const bg = modImg('button.png'), sl = modImg('Selected.png'), ic = it.icon && modImg(it.icon);
+          if (bg) b.append(img(bg, '', 'bg'));
+          if (ic) b.append(img(ic, b.title, 'ic')); else b.append(document.createTextNode(String(n)));
+          if (sl) b.append(img(sl, '', 'sel'));
+          if (it.states && it.states.length > 1) {
+            const d = document.createElement('span'); d.className = 'dots'; const cur = it.states.indexOf(gimiVars[it.vars[0]] || 0);
+            it.states.forEach((_, j) => { const i = document.createElement('i'); if (j === cur) i.className = 'on'; d.append(i); });
+            b.append(d);
+          }
+          b.onclick = () => act(it); gr.append(b);
+        });
+        gd.append(gr);
+      }
+      box.append(gd);
+    }
+    const cr = modImg('Credits.png');
+    if (mn.footer.length || cr) {
+      const r3 = document.createElement('div'); r3.className = 'r3';
+      const fl = document.createElement('div'); fl.className = 'fl';
+      mn.footer.forEach((it, k) => {
+        const [nmI, ttl] = FOOT[k] || ['', 'Nút ' + (k + 1)], b = document.createElement('button'), ic = nmI && modImg(nmI + '.png');
+        b.type = 'button'; b.className = 'sb'; b.title = ttl; b.setAttribute('aria-label', ttl);
+        if (ic) b.append(img(ic, ttl)); else b.textContent = String(k + 1);
+        b.onclick = () => act(it); fl.append(b);
+      });
+      r3.append(fl); if (cr) r3.append(img(cr, 'Credits', 'cr')); box.append(r3);
+    }
+    view.append(box);
+  }
+
   function renderIniMenu() {
     const box = $('#mg-inimenu');
     if (!box) return;
-    box.innerHTML = '';
-    if (!iniMenu.length) { box.style.display = 'none'; return; }
+    // Phím chỉ phục vụ giao diện vẽ trong game (ToggleUI, chuột...) không có tác dụng trong tool → ẩn
+    const uiOnly = k => Object.keys(k.vars).every(v => /^\$(cm_|ui_|mouse|menu|is_dragging|activecharacter)/i.test(v));
+    const keys = gimiKeys.filter(k => !uiOnly(k));
+    const keyVars = new Set(keys.flatMap(k => Object.keys(k.vars).map(v => v.toLowerCase())));
+    const menuVars = new Set(gimiMenu ? [...gimiMenu.buttons, ...gimiMenu.footer].flatMap(b => b.vars) : []);
+    const presets = Object.entries(gimiPresets).filter(([v]) => !keyVars.has(v) && !menuVars.has(v));
+    box.textContent = keys.length ? 'Menu của mod:' : (presets.length ? '' : 'Mod này không có phím [Key] trong .ini.');
     box.style.display = 'flex';
-    const title = document.createElement('div');
-    title.className = 'muted';
-    title.style.width = '100%';
-    title.textContent = 'Menu từ file .ini mod:';
-    box.append(title);
-    for (const item of iniMenu.slice(0, 24)) {
-      const id = item.id;
-      if (iniKeyState[id] === undefined) iniKeyState[id] = 0;
-      const b = document.createElement('button');
-      const lab = item.label + (item.key ? ' [' + item.key + ']' : '');
-      b.textContent = lab + (iniKeyState[id] ? ' ✓' : '');
-      b.classList.toggle('on', !!iniKeyState[id]);
-      b.title = 'Toggle theo .ini: ' + id;
+    // Preset chọn bằng chuột trong game (vd $demo_preset = 1/2/3): tool tự dựng nút PRESET tương ứng
+    for (const [v, vals] of presets) {
+      const lab = document.createElement('div');
+      lab.className = 'muted'; lab.style.width = '100%';
+      lab.textContent = 'Preset (' + v + '):';
+      box.append(lab);
+      for (const n of vals) {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'tab' + ((gimiVars[v] === n) ? ' on' : '');
+        b.textContent = 'PRESET ' + n;
+        b.onclick = () => { gimiVars[v] = n; build({ keepCam: true, keepLog: true }); };
+        box.append(b);
+      }
+    }
+    renderMenuPanel();
+    for (const k of keys) {
+      const b = document.createElement('button'), len = Math.max(...Object.values(k.vars).map(v => v.length));
+      b.type = 'button';
+      b.textContent = k.name + (k.key ? ' [' + k.key + ']' : '') + ' · ' + ((gimiState[k.name] || 0) + 1) + '/' + len;
       b.onclick = () => {
-        iniKeyState[id] = iniKeyState[id] ? 0 : 1;
-        b.textContent = lab + (iniKeyState[id] ? ' ✓' : '');
-        b.classList.toggle('on', !!iniKeyState[id]);
-        // map known size keys
-        if (/tit|breast|ngực|boob/i.test(id + item.label)) { tog.tits = iniKeyState[id]; updateToggleUI(); }
-        if (/ass|hip|mông|butt/i.test(id + item.label)) { tog.ass = iniKeyState[id]; updateToggleUI(); }
-        if (modelRoot) build({ keepCam: true }).then(() => { if (applied) applyToPMX(true); });
-        log('Menu: ' + item.label + ' → ' + (iniKeyState[id] ? 'bật' : 'tắt'));
+        const i = gimiState[k.name] = ((gimiState[k.name] || 0) + 1) % len;
+        for (const v in k.vars) gimiVars[v] = k.vars[v][i % k.vars[v].length];
+        build({ keepCam: true, keepLog: true });
       };
       box.append(b);
     }
@@ -456,6 +591,7 @@
     animating = false;
     urls.forEach(u => URL.revokeObjectURL(u));
     urls = [];
+    uiUrl.forEach(u => URL.revokeObjectURL(u)); uiUrl.clear();
   }
 
   function initView() {
@@ -550,15 +686,10 @@
     }
     if (!out.length) { log('Không có file hợp lệ để nạp.'); return; }
     // Tự nhận Mod/Gốc theo nội dung: chỉ có Face/Head → Gốc; chỉ có Body/Hair → Mod
-    const hsrGroups = groupHSR(out);
-    const classicFiles = out.filter(f => /\.(vb|fmt)$/i.test(f.name));
-    if (!hsrGroups.length && classicFiles.length) {
-      log('Phát hiện VB/FMT classic (' + classicFiles.length + ' file), nhưng bộ dựng hiện tại chỉ giải mã HSR Position/Blend/Texcoord.buf + IB. Gói classic cần parser FMT/VB riêng.');
-    }
-    const kinds = new Set(hsrGroups.map(x => x.part));
     let target = activeTab;
-    if (kinds.has('face') && !kinds.has('body')) target = 'base';
-    else if (kinds.has('body') && !kinds.has('face')) target = 'mod';
+    if (out.some(f => /-(vb0|ib)=\w+\.txt$|^hash\.json$/i.test(f.name))) target = 'base';
+    else if (out.some(f => /\.ini$/i.test(f.name))) target = 'mod';
+    if (target === 'mod') { gimiVars = {}; gimiState = {}; gimiRestored = false; }
     if (target !== activeTab) { log('Tự nhận: đây là package ' + (target === 'mod' ? 'Mod' : 'Gốc') + ' → chuyển tab'); setTab(target); }
     // Cộng dồn (không ghi đè): nạp nhiều ZIP/file liên tiếp đều giữ lại
     if (target === 'mod') filesMod = mergeFiles(filesMod, out); else filesBase = mergeFiles(filesBase, out);
@@ -571,8 +702,8 @@
 
   function mergeFiles(list, add) {
     const m = new Map();
-    for (const f of list) m.set((f._variant || '') + '/' + f.name, f);
-    for (const f of add) m.set((f._variant || '') + '/' + f.name, f);
+    for (const f of list) m.set((f._variant || '') + '/' + (f._zipPath || f.name), f);
+    for (const f of add) m.set((f._variant || '') + '/' + (f._zipPath || f.name), f);
     return [...m.values()];
   }
 
@@ -675,6 +806,8 @@
   // ---- BC7 via texture2ddecoder-wasm (CDN) ----
   let _bc7Mod = null, _bc7Loading = null;
   async function getBC7Decoder() {
+    // Ưu tiên bộ giải mã JS nội bộ (bc7.js): chạy offline, không phụ thuộc CDN
+    if (window.BC7) return { decode_bc7: async (data, w, h) => window.BC7.decodeBGRA(data, w, h) };
     if (_bc7Mod) return _bc7Mod;
     if (_bc7Loading) return _bc7Loading;
     _bc7Loading = (async () => {
@@ -810,7 +943,7 @@
   async function loadTexture(file) {
     if (texCache.has(file)) return texCache.get(file);
     const t = await loadTexture0(file);
-    if (t) texCache.set(file, t);
+    texCache.set(file, t || false); // nhớ cả lần lỗi để bấm preset không giải mã lại
     return t;
   }
 
@@ -834,312 +967,49 @@
     return 'other';
   }
 
-  function groupHSR(fileList) {
-    const groups = {};
-    for (const f of fileList) {
-      const n = f.name;
-      let kind = null, key = null;
-      if (/Position\.buf$/i.test(n)) { kind = 'pos'; key = n.replace(/Position\.buf$/i, ''); }
-      else if (/Blend\.buf$/i.test(n)) { kind = 'blend'; key = n.replace(/Blend\.buf$/i, ''); }
-      else if (/Texcoord\.buf$/i.test(n)) { kind = 'tex'; key = n.replace(/Texcoord\.buf$/i, ''); }
-      else if (/\.ib$/i.test(n) && !/DISABLED/i.test(n)) {
-        const m = n.match(/^(.+?)([A-Z]?)\.ib$/i);
-        if (m) { kind = 'ib'; key = m[1]; f._sub = m[2] || ''; }
-      }
-      if (kind && key) {
-        const gk = (f._variant || '') + '\u0000' + key;
-        if (!groups[gk]) groups[gk] = { key, variant: f._variant || '', part: classifyPart(key), pos: null, blend: null, tex: null, ibs: [], source: null };
-        if (kind === 'ib') groups[gk].ibs.push(f);
-        else groups[gk][kind] = f;
-      }
-    }
-    return Object.values(groups).filter(g => g.pos && g.ibs.length);
-  }
-
-  // Detect IB format (R16_UINT vs R32_UINT) and drop degenerate triangles.
-  async function readIndices(ibuf, vcount, name) {
-    const len = ibuf.byteLength;
-    const scan = async (arr) => {
-      let m = 0;
-      for (let i = 0; i < arr.length; i += 60000) {
-        const end = Math.min(arr.length, i + 60000);
-        for (let j = i; j < end; j++) if (arr[j] > m) m = arr[j];
-        if (end < arr.length) await new Promise(resolve => setTimeout(resolve, 0));
-      }
-      return m;
-    };
-    const copy = len - (len % 4);
-    const a32 = (len >= 12 && len % 4 === 0) ? new Uint32Array(ibuf.slice(0, copy)) : null;
-    const a16 = (len % 2 === 0) ? new Uint16Array(ibuf.slice(0, len)) : null;
-    const max32 = a32 && a32.length % 3 === 0 ? await scan(a32) : Infinity;
-    const max16 = a16 && a16.length % 3 === 0 ? await scan(a16) : Infinity;
-    const ok32 = !!a32 && a32.length % 3 === 0 && max32 < vcount;
-    const ok16 = !!a16 && a16.length % 3 === 0 && max16 < vcount;
-    let arr = null, fmt = '';
-    if (ok32 && ok16) {
-      let oddZero = true;
-      for (let i = 1; i < a16.length; i += 2) {
-        if (a16[i] !== 0) { oddZero = false; break; }
-        if (i % 60000 === 1) await new Promise(resolve => setTimeout(resolve, 0));
-      }
-      if (oddZero) { arr = a32; fmt = 'R32'; } else { arr = a16; fmt = 'R16'; }
-    } else if (ok32) { arr = a32; fmt = 'R32'; }
-    else if (ok16) { arr = a16; fmt = 'R16'; }
-    else { log('IB ' + name + ' lệch (vcount=' + vcount + ') → bỏ'); return null; }
-    const out = new Uint32Array(arr.length); let k = 0, bad = 0;
-    for (let i = 0; i + 2 < arr.length; i += 3) {
-      const x = arr[i], y = arr[i + 1], z = arr[i + 2];
-      if (x === y || y === z || x === z) { bad++; continue; }
-      out[k++] = x; out[k++] = y; out[k++] = z;
-      if (i && i % 60000 === 0) await new Promise(resolve => setTimeout(resolve, 0));
-    }
-    log('IB ' + name + ' ' + fmt + ' · ' + (k / 3) + ' tri' + (bad ? ' (bỏ ' + bad + ' tam giác suy biến)' : ''));
-    return out.subarray(0, k);
-  }
-
-  async function buildGroup(g, texFiles, tag) {
-    const posBuf = await g.pos.arrayBuffer();
-    const posStride = 40;
-    if (posBuf.byteLength < posStride || posBuf.byteLength % posStride !== 0) {
-      log('Position.buf sai kích thước/stride 40: ' + g.key + ' (' + posBuf.byteLength + ' byte)'); return [];
-    }
-    const vcount = posBuf.byteLength / posStride;
-    const mobile = (typeof matchMedia === 'function' && matchMedia('(max-width: 800px)').matches) || /Android|iPhone|iPad/i.test(navigator.userAgent || '');
-    const maxVerts = mobile ? 1800000 : 4500000;
-    if (vcount < 3 || vcount > maxVerts) { log('Bỏ ' + g.key + ': ' + vcount.toLocaleString() + ' vertex vượt giới hạn an toàn ' + maxVerts.toLocaleString()); return []; }
-    const pos = new Float32Array(vcount * 3), nrm = new Float32Array(vcount * 3);
-    const pdv = new DataView(posBuf);
-    // Chia nhỏ vòng lặp để trình duyệt có thời gian xử lý thao tác chạm và cập nhật giao diện.
-    const chunk = mobile ? 18000 : 60000;
-    for (let start = 0; start < vcount; start += chunk) {
-      const end = Math.min(vcount, start + chunk);
-      for (let i = start; i < end; i++) {
-        const o = i * posStride, j = i * 3;
-        const x = pdv.getFloat32(o, true), y = pdv.getFloat32(o + 4, true), z = pdv.getFloat32(o + 8, true);
-        const nx = pdv.getFloat32(o + 12, true), ny = pdv.getFloat32(o + 16, true), nz = pdv.getFloat32(o + 20, true);
-        if (!Number.isFinite(x + y + z + nx + ny + nz)) { log('Dữ liệu vertex không hợp lệ: ' + g.key); return []; }
-        pos[j] = x; pos[j + 1] = y; pos[j + 2] = z;
-        nrm[j] = nx; nrm[j + 1] = ny; nrm[j + 2] = nz;
-      }
-      if (end < vcount) await new Promise(resolve => setTimeout(resolve, 0));
-    }
-    let uvs = null;
-    if (g.tex) {
-      const tb = await g.tex.arrayBuffer();
-      const tStride = Math.round(tb.byteLength / vcount);
-      if (tStride >= 8 && tStride <= 32) {
-        uvs = new Float32Array(vcount * 2);
-        const tdv = new DataView(tb);
-        let uvOff = (tStride === 12 || tStride === 20) ? 4 : (tStride === 8 ? 0 : Math.max(0, tStride - 8));
-        for (let i = 0; i < vcount; i++) {
-          const o = i * tStride + uvOff;
-          if (o + 8 <= tb.byteLength) { uvs[i * 2] = tdv.getFloat32(o, true); uvs[i * 2 + 1] = tdv.getFloat32(o + 4, true); }
-        }
-      }
-    }
-    // Khớp texture thông minh (giống cách xem mod Genshin/HSR):
-    // 1) cùng prefix/hash với component  2) Diffuse/Albedo  3) theo part  4) fallback bất kỳ diffuse trong package
-    const matMap = await findBestTexture(g, texFiles);
-
-    const meshes = [];
-    for (const ibFile of g.ibs) {
-      const ibuf = await ibFile.arrayBuffer();
-      const indices = await readIndices(ibuf, vcount, ibFile.name);
-      if (!indices) continue;
-      const ic = indices.length;
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-      geo.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
-      if (uvs) geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
-      geo.setIndex(new THREE.BufferAttribute(indices, 1));
-      geo.computeBoundingSphere();
-      if (geo.attributes.normal) { /* keep */ } else geo.computeVertexNormals();
-      const mat = new THREE.MeshStandardMaterial({
-        color: 0xffffff, roughness: 0.85, metalness: 0.02,
-        side: THREE.DoubleSide, map: matMap || null,
-        transparent: !!(matMap && matMap.format === THREE.RGBAFormat),
-        alphaTest: matMap ? 0.02 : 0
-      });
-      if (matMap && matMap.encoding !== undefined) { try { mat.map.encoding = THREE.sRGBEncoding; } catch (e) {} }
-      const mesh = new THREE.Mesh(geo, mat);
-      mesh.name = g.key + (ibFile._sub || '') + (tag ? '@' + tag : '');
-      mesh.userData.part = g.part;
-      mesh.userData.source = tag;
-      meshes.push(mesh);
-      log((tag || '') + ' ' + mesh.name + ' [' + g.part + '] ' + vcount + 'v ' + Math.floor(ic / 3) + 'tri' + (matMap ? ' +tex(' + (matMap.name || '?') + ')' : ' (chưa có texture)'));
-    }
-    return meshes;
-  }
-
-  // Tách token hữu ích từ tên file (hash, part, Diffuse...)
-  function nameTokens(n) {
-    return String(n || '').toLowerCase().replace(/\\/g, '/').split('/').pop()
-      .replace(/\.(dds|png|jpe?g|tga|buf|ib)$/i, '')
-      .split(/[_\-.\s]+/).filter(Boolean);
-  }
-  function pathPrefix(n) {
-    const s = String(n || '').replace(/\\/g, '/');
-    const i = s.lastIndexOf('/');
-    return i >= 0 ? s.slice(0, i).toLowerCase() : '';
-  }
-  async function findBestTexture(g, texFiles) {
-    if (!texFiles || !texFiles.length) return null;
-    const key = (g.key || '').toLowerCase();
-    const keyTok = nameTokens(g.key);
-    const part = g.part || 'other';
-    const scoreOne = (f) => {
-      const n = f.name.toLowerCase();
-      const base = n.replace(/\\/g, '/').split('/').pop();
-      const tok = nameTokens(f.name);
-      let s = 0;
-      // cùng thư mục / variant
-      if (f._variant && f._variant === g.variant) s += 8;
-      if (pathPrefix(f.name) && pathPrefix(g.pos && g.pos.name) && pathPrefix(f.name) === pathPrefix(g.pos.name)) s += 12;
-      // trùng hash/prefix component (thường 8+ hex)
-      for (const t of keyTok) {
-        if (t.length >= 6 && (base.includes(t) || tok.includes(t))) s += t.length >= 8 ? 25 : 12;
-      }
-      if (key && base.includes(key.slice(0, Math.min(12, key.length)))) s += 15;
-      // ưu tiên Diffuse / Albedo / Color, tránh lightmap/normal
-      if (/diffuse|albedo|basecolor|base_color|\bcol\b|color|d\.|ps-t0|diffuseMap/i.test(base) && !/light/i.test(base)) s += 30;
-      if (/lightmap|light_map|\blm\b|shadow/i.test(base)) s -= 25;
-      if (/normal|bump|specular|metal|rough|orm|ao\b/i.test(base)) s -= 20;
-      // theo part
-      if (part === 'body' && /body|dress|cloth|outfit|体|服装/i.test(base)) s += 10;
-      if (part === 'hair' && /hair|发|髪|髪/i.test(base)) s += 10;
-      if (part === 'face' && /face|head|脸|頭|头|skin/i.test(base)) s += 10;
-      // định dạng ổn định
-      if (/\.png|\.jpe?g/i.test(base)) s += 3;
-      if (/\.dds/i.test(base)) s += 4;
-      return s;
-    };
-    const ranked = texFiles.map(f => ({ f, s: scoreOne(f) })).filter(x => x.s > 0).sort((a, b) => b.s - a.s);
-    // nếu không ai > 0, vẫn thử lấy texture diffuse bất kỳ trong package (tránh model xám)
-    let pick = ranked[0];
-    if (!pick) {
-      const anyDiff = texFiles.find(f => /diffuse|albedo|color/i.test(f.name) && !/light|normal|metal/i.test(f.name));
-      if (anyDiff) pick = { f: anyDiff, s: 1 };
-      else if (texFiles.length === 1) pick = { f: texFiles[0], s: 1 };
-    }
-    if (!pick) { log('Không khớp texture cho ' + g.key); return null; }
-    const tex = await loadTexture(pick.f);
-    if (tex) {
-      try { tex.encoding = THREE.sRGBEncoding; tex.name = pick.f.name; } catch (e) {}
-      log('Texture ' + g.key + ' ← ' + pick.f.name + ' (score ' + pick.s + ')');
-    }
-    return tex;
-  }
-
-
+  let gimiVars = {}, gimiKeys = [], gimiState = {}, gimiPresets = {}, gimiMenu = null, gimiRestored = false;
   async function build(opts) {
     opts = opts || {};
-    if (buildBusy) { log('Đang dựng model — bỏ qua yêu cầu trùng.'); return; }
+    if (buildBusy) return;
     buildBusy = true;
     try {
-      if (!filesMod.length && !filesBase.length) throw new Error('Chưa nạp file nào.');
       if (!opts.keepLog) $('#mg-log').textContent = '';
-      log('Bắt đầu ghép…');
-      if (modelRoot) {
-        scene.remove(modelRoot);
-        modelRoot.traverse(o => {
-          if (o.geometry && o.geometry.dispose) o.geometry.dispose();
-          if (o.material) {
-            const mats = Array.isArray(o.material) ? o.material : [o.material];
-            mats.forEach(m => { if (m.dispose) m.dispose(); });
-          }
-        });
-        modelRoot = null;
+      const vs = selectVariant(filesMod.map(f => ({ variant: f._variant || '', f })).filter(x => x.variant));
+      const mod = filesMod.filter(f => !f._variant || f._variant === vs.sel);
+      if (!gimiRestored) { gimiRestored = true; restorePersist(); }
+      const m = await GIMI.assemble(mod, gimiVars);
+      // gốc: bỏ phần mod đã thay (trùng hash IB)
+      const base = await GIMI.assemble(filesBase, {}, m.hashes);
+      m.warn.concat(base.warn).forEach(log);
+      const all = [...m.parts.map(p => ({ ...p, src: 'mod' })), ...base.parts.map(p => ({ ...p, src: 'base' }))];
+      if (!all.length && !m.menu) throw new Error('Không dựng được. Mod cần .ini + .buf + .ib; gốc cần dump -vb0=/-ib= .txt.');
+      const root = new THREE.Group(), texCache = new Map();
+      for (const p of all) {
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(p.pos, 3));
+        geo.setAttribute('normal', new THREE.BufferAttribute(p.nrm, 3));
+        if (p.uv) geo.setAttribute('uv', new THREE.BufferAttribute(p.uv, 2));
+        geo.setIndex(new THREE.BufferAttribute(p.index, 1));
+        if (p.tex && !texCache.has(p.tex)) texCache.set(p.tex, await loadTexture(p.tex));
+        const map = (p.tex && texCache.get(p.tex)) || null;
+        if (map) map.encoding = THREE.sRGBEncoding;
+        const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map, roughness: 0.85, side: THREE.DoubleSide }));
+        mesh.name = p.name; mesh.userData.part = classifyPart(p.name); mesh.userData.source = p.src; mesh.userData.hash = p.hash;
+        root.add(mesh);
       }
-      modelRoot = new THREE.Group();
-
-      const vm = selectVariant(groupHSR(filesMod));
-      const vb = selectVariant(groupHSR(filesBase));
-      const groupsMod = vm.groups, groupsBase = vb.groups;
-      const hasVar = vm.variants.length > 1;
-      $('#mg-tits').disabled = $('#mg-ass').disabled = !hasVar;
-      $('#mg-variant').textContent = hasVar
-        ? 'Body-size: ' + vm.sel + ' (' + vm.variants.length + ' biến thể · swapvar=' + ((tog.tits ? 1 : 0) + (tog.ass ? 2 : 0)) + ')' : '';
-      if (hasVar) log('Biến thể đang dùng: ' + vm.sel);
-      groupsMod.forEach(g => g.source = 'mod');
-      groupsBase.forEach(g => g.source = 'base');
-
-      // Merge policy:
-      // face → prefer base, else mod
-      // body → prefer mod, else base
-      // hair → prefer mod, else base
-      // other → both
-      const byPart = { face: [], body: [], hair: [], other: [] };
-      for (const g of groupsBase) byPart[g.part] = byPart[g.part] || [], byPart[g.part].push(g);
-      for (const g of groupsMod) byPart[g.part] = byPart[g.part] || [], byPart[g.part].push(g);
-
-      const chosen = [];
-      function pick(part, prefer) {
-        const list = byPart[part] || [];
-        const pref = list.filter(g => g.source === prefer);
-        const alt = list.filter(g => g.source !== prefer);
-        if (pref.length) chosen.push(...pref);
-        else if (alt.length) chosen.push(...alt);
-      }
-      pick('face', 'base');
-      pick('body', 'mod');
-      pick('hair', 'mod');
-      // other: take all unique keys, mod wins on conflict
-      const otherKeys = new Set();
-      for (const g of (byPart.other || [])) {
-        if (otherKeys.has(g.key)) continue;
-        const modG = (byPart.other || []).find(x => x.key === g.key && x.source === 'mod');
-        chosen.push(modG || g);
-        otherKeys.add(g.key);
-      }
-
-      if (!chosen.length) {
-        // fallback: just build everything from mod then base
-        chosen.push(...groupsMod, ...groupsBase);
-      }
-
-      log('Chọn ' + chosen.length + ' nhóm: ' + chosen.map(g => g.key + '(' + g.part + '/' + g.source + ')').join(', '));
-
-      const allTex = [...filesMod, ...filesBase].filter(f => /\.(png|jpe?g|dds)$/i.test(f.name));
-      let built = 0, totalVerts = 0, totalTris = 0;
-      for (const g of chosen) {
-        const texFiles = (g.source === 'mod' ? filesMod : filesBase).filter(f => /\.(png|jpe?g|dds)$/i.test(f.name));
-        // also allow cross textures
-        const tex = texFiles.length ? texFiles : allTex;
-        const meshes = await buildGroup(g, tex, g.source);
-        for (const mesh of meshes) {
-          modelRoot.add(mesh);
-          built++;
-          const pos = mesh.geometry.getAttribute('position');
-          const idx = mesh.geometry.getIndex();
-          totalVerts += pos ? pos.count : 0;
-          totalTris += idx ? Math.floor(idx.count / 3) : 0;
-        }
-      }
-
-      if (!built) throw new Error('Không dựng được mesh. Cần Position.buf + .ib.');
-
-      scene.add(modelRoot);
-      const box = new THREE.Box3().setFromObject(modelRoot);
-      const size = box.getSize(new THREE.Vector3());
-      const center = box.getCenter(new THREE.Vector3());
-      modelRoot.position.sub(center);
-      const maxDim = Math.max(size.x, size.y, size.z) || 1;
-      if (!opts.keepCam) camera.position.set(maxDim * 1.8, maxDim * 1.2, maxDim * 2);
-      camera.near = maxDim / 10000; camera.far = maxDim * 100; camera.updateProjectionMatrix();
-      if (!opts.keepCam) camera.lookAt(0, 0, 0);
-
-      const parts = {};
-      modelRoot.children.forEach(c => { parts[c.userData.part] = (parts[c.userData.part] || 0) + 1; });
-      $('#mg-stats').textContent =
-        'Ghép thành công ' + built + ' mesh\n' +
-        totalVerts.toLocaleString() + ' v · ' + totalTris.toLocaleString() + ' tri\n' +
-        'Parts: ' + JSON.stringify(parts) + '\n' +
-        (parts.face ? 'Có Face' : 'Chưa có Face (nạp thêm Gốc)') +
-        (parts.body ? ' · Có Body' : ' · Chưa có Body');
-      $('#mg-reset').disabled = false;
-      $('#mg-export').disabled = false;
-      $('#mg-apply').disabled = false;
-      log('Hoàn tất ghép.');
+      if (modelRoot) { scene.remove(modelRoot); modelRoot.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
+      modelRoot = root; scene.add(root);
+      if (root.children.length) {
+      const box = new THREE.Box3().setFromObject(root), size = box.getSize(new THREE.Vector3());
+      root.position.sub(box.getCenter(new THREE.Vector3()));
+      const d = Math.max(size.x, size.y, size.z) || 1;
+      camera.near = d / 1000; camera.far = d * 100; camera.updateProjectionMatrix();
+      if (!opts.keepCam) { camera.position.set(0, d * 0.2, d * 2); camera.lookAt(0, 0, 0); }
+      } else log('Mọi phần đang ẩn theo lựa chọn menu.');
+      gimiKeys = m.keys; gimiPresets = m.presets || {}; gimiMenu = m.menu || null; renderIniMenu(); renderPartMenu();
+      $('#mg-stats').textContent = 'Mod: ' + m.parts.length + ' phần · Gốc: ' + base.parts.length + ' phần';
+      $('#mg-reset').disabled = $('#mg-export').disabled = $('#mg-apply').disabled = false;
+      if (applied) applyToPMX(true);
     } catch (e) {
       $('#mg-stats').textContent = 'Lỗi: ' + (e && e.message || e);
       log('LỖI: ' + (e && e.message || e));
@@ -1209,5 +1079,6 @@
   }
 
   window.__open3DMigoto = open;
+  window.VNC3DMigotoImport = function(files) { activeTab = 'mod'; if (root && $('#mg-tab-mod')) { $('#mg-tab-mod').click(); } return ingest(files); };
   addButton();
 })();

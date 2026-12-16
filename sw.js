@@ -1,6 +1,24 @@
 /* Service worker – Vân Nguyệt Các. Đổi V khi muốn ép xóa cache cũ. */
-const V = 'vnc-v58';
-const SHELL = ['./', './index.html', './3dmigoto.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './loading.webp', './mods/mod-core.js', './mods/mod-store.js', './mods/mod-ui.js', './mobile.js', './extras.js'];
+const V = 'vnc-v75';
+const SHELL = ['./', './index.html', './3dmigoto.js', './xxmi-android.js', './bc7.js', './gimi.js', './skin.js', './migoto-runtime.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './loading.webp', './mods/mod-core.js', './mods/mod-store.js', './mods/mod-ui.js', './mobile.js', './extras.js', './session.js'];
+
+/* Mọi script CDN trong index.html (wiring.test kiểm tra). */
+const LIBS = [
+  'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',
+  'https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js',
+  'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/inflate.min.js',
+  'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/FBXLoader.js',
+  'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/animation/CCDIKSolver.js',
+  'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js',
+  'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js',
+  'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/GammaCorrectionShader.js',
+  'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js',
+  'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js',
+  'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js',
+  'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/MaskPass.js',
+  'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js',
+];
 const CDN = ['cdn.jsdelivr.net', 'fastly.jsdelivr.net', 'gcore.jsdelivr.net', 'cdnjs.cloudflare.com', 'unpkg.com'];
 
 /* Thư viện vật lý (Rigid body): tải sẵn ngay lần đầu để dùng offline mà không cần bật "Rigid" khi có mạng. */
@@ -30,7 +48,7 @@ async function precacheRB(c) {
 self.addEventListener('install', e => {
   e.waitUntil(
     caches.open(V)
-      .then(c => Promise.allSettled(SHELL.map(u => c.add(u))).then(() => precacheRB(c)).then(() => precacheSZ(c)))
+      .then(c => Promise.allSettled(SHELL.map(u => c.add(u))).then(() => Promise.allSettled(LIBS.map(u => c.add(new Request(u, { mode: 'cors' }))))).then(() => precacheRB(c)).then(() => precacheSZ(c)))
       .then(() => self.skipWaiting())
   );
 });

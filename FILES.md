@@ -27,7 +27,7 @@
 ## Kiểm thử và công cụ (không cần cho người dùng cuối)
 | File | Vai trò |
 |---|---|
-| `tests/run-all.js` | Chạy toàn bộ bộ kiểm thử một lệnh: `node tests/run-all.js`. |
+| `tests/xxmi-android.test.js` | Kiểm tra catalog XXMI, ZIP/INI và resource references. |\n| `tests/run-all.js` | Chạy toàn bộ bộ kiểm thử một lệnh: `node tests/run-all.js`. |
 | `tests/wiring.test.js` | Kiểm tra file tham chiếu có tồn tại, có trong cache offline, đúng thứ tự. |
 | `tests/gate18.test.js` | Kiểm tra khóa 18+: băm đúng, không lộ khóa, không có đường vòng. |
 | `tests/mod-*.test.js`, `tests/mod-ui.smoke.js`, `tests/mobile.smoke.js`, `tests/extras.test.js` | Bộ kiểm thử từng phần. |
@@ -41,3 +41,4 @@
 4. Đóng gói và đưa lên GitHub (giữ nguyên cấu trúc thư mục).
 
 - `migoto-runtime.js` — Android runtime capability and dump-package diagnostics.
+- `session.js` — nhớ motion, camera, nhạc, góc máy của phiên trước.
