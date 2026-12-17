@@ -44,6 +44,8 @@
 #vnc-box{display:none;position:fixed;inset:0;z-index:16;align-items:flex-end;justify-content:center;
   padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px));background:#0008;pointer-events:auto}
 #vnc-box.on{display:flex}
+#vnc-box .panel{background:#1c2635;color:#e5eaf3;border:1px solid #91a4c044;box-shadow:0 18px 48px #000a}
+#vnc-box *{box-sizing:border-box}
 #vnc-box .sheet{width:min(520px,100%);max-height:min(78vh,640px);overflow:auto;padding:16px 16px 18px;border-radius:18px 18px 14px 14px}
 #vnc-box .sheet h3{margin:0 0 6px;font-size:17px}
 #vnc-box .sheet .sub{opacity:.7;font-size:13px;margin-bottom:12px;line-height:1.4}
