@@ -522,6 +522,7 @@ function adapt(){const n=performance.now(),dt=n-lt;lt=n;if(INSPECT||QI||dt>250||
 if(ft>28&&PRq>.7){PRq=Math.max(.65,+(PRq-.2).toFixed(2));R.setPixelRatio(PRq);R.setSize(innerWidth,innerHeight);ft=16}
 else if(ft>36&&SHD){SHD=false;shadowSync();const b=document.getElementById('bshd');if(b){b.classList.remove('on');b.textContent='Bóng đổ: tắt'}}
 else if(ft>40&&BLM){BLM=0;SET.blm=0;if(typeof lbS==='function')lbS()}
+}
 /* ---------- Chế độ Soi (Inspect) ---------- */
 let INSPECT=false,_inspSave=null;
 function toggleInspect(on){
@@ -770,7 +771,7 @@ ds=Math.min(cam.far*.6,Math.max(cam.near*1.5,ds));
 
 if(camSnap>0||!CSM){if(camSnap>0)camSnap--;cth=th;cph=ph;cds=ds;ctg.copy(tg)}else{const k=1-Math.exp(-dt*SMR);cth+=(th-cth)*k;cph+=(ph-cph)*k;cds+=(ds-cds)*k;ctg.lerp(tg,k)}
 cam.position.set(ctg.x+cds*Math.sin(cph)*Math.sin(cth),ctg.y+cds*Math.cos(cph),ctg.z+cds*Math.sin(cph)*Math.cos(cth));cam.up.set(0,1,0);if(window.RDY&&rl)cam.up.applyAxisAngle(ctg.clone().sub(cam.position).normalize(),rl);cam.lookAt(ctg);
-if(window.RDY){tickAnim();if(!LD){if(dirty){dirty=false;if(MS.length<=1){apply();if(autoScan){clearTimeout(scT);scT=setTimeout(()=>stretchScan(1),500)}}else forAll(i=>{apply();if(i==AI&&autoScan){clearTimeout(scT);scT=setTimeout(()=>stretchScan(1),500)}})}
+if(window.RDY){tickAnim();if(!LD){if(dirty&&P){dirty=false;if(MS.length<=1){apply();if(autoScan){clearTimeout(scT);scT=setTimeout(()=>stretchScan(1),500)}}else forAll(i=>{apply();if(i==AI&&autoScan){clearTimeout(scT);scT=setTimeout(()=>stretchScan(1),500)}})}
 if(phOn){if(ft<32||MS.length<=1){if(MS.length<=1)physics();else forAll(()=>physics())}else if(((performance.now()/50)|0)%2){if(MS.length<=1)physics();else forAll(()=>physics())}}}
 }RN();if(window.RDY){if(!_mob||((performance.now()/80)|0)%2==0)drawDots()}})();
 /* ---------- load ---------- */
@@ -823,7 +824,7 @@ if(!pl.length){
   const fbxs=Object.keys(F).filter(k=>k.endsWith('.fbx'));
   if(fbxs.length){const fk=fbxs.length==1?fbxs[0]:await choose(fbxs.map(k=>[k.split('/').pop(),k]));
     const blob=new Blob([await F[fk].async('arraybuffer')]);const fbxFile=new File([blob],fk.split('/').pop(),{type:'application/octet-stream'});
-    return loadFBXFile(fbxFile)}
+    return loadFBXFile(fbxFile,Bn)}
   throw Error('Không thấy file .pmx hoặc .fbx trong file nén')}
 if(hasPk&&!NOPK)PEND=pk;NOPK=false;
 const pf=pl.length==1?pl[0]:(PRE&&pl.includes(PRE)?PRE:await choose(pl.map(k=>[k.split('/').pop()+(k.includes('/')?'  ('+k.split('/').slice(-2,-1)+')':''),k])));PRE=null;CURSRC.key=pf;TM.pick=performance.now()-TM0|0;
@@ -1612,7 +1613,15 @@ if(window.__vncAutoKKMesh){box.remove();try{await buildKKFromCard(card,buf,file.
 function esc(t){return String(t||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
 /* ---------- Standalone FBX (Koikatsu export / community tools) ---------- */
-async function loadFBXFile(file){try{
+/* Gắn texture cho FBX rip từ game: Materials/<tên material>.json -> _MainTex -> <tên>.png trong ZIP */
+async function texFBX(ms,Bn){const max=/Android|iPhone|iPad/i.test(navigator.userAgent)?2048:4096,C={};let n=0;
+const tex=name=>C[name]||(C[name]=(async f=>{if(!f)return null;const b=await createImageBitmap(new Blob([await f.async('arraybuffer')],{type:'image/png'})),k=Math.min(1,max/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);b.close();const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t})(Bn[name.toLowerCase()+'.png']));
+for(const me of ms)for(const m of [].concat(me.material)){const j=Bn[String(m.name).toLowerCase()+'.json'];if(!j)continue;
+try{const e=JSON.parse(await j.async('string')).m_SavedProperties.m_TexEnvs,x=e&&e._MainTex,t=x&&x.Name&&await tex(x.Name);
+if(t){m.map=t;m.color.set(0xffffff);if(m.emissive)m.emissive.set(0);m.alphaTest=0;if(/trans|specular/i.test(m.name)){m.transparent=true;m.depthWrite=false}n++}else if(/eyeshadow|facemask|emptydefault/i.test(m.name))m.visible=false;
+m.needsUpdate=true}catch(err){console.warn('texture',m.name,err)}}
+return n}
+async function loadFBXFile(file,Bn){try{
 msg.textContent='Đang đọc FBX...';
 const buf=await file.arrayBuffer();
 const fbx=new THREE.FBXLoader().parse(buf,''),ms=[];
@@ -1637,6 +1646,7 @@ if(!isKK)P._um.source='fbx';
 UnifiedModel.optimizeR18(P._um);P._r18=P._um.meta.r18;scanAdultSignals()}
 window.__vncPendingKKCard=null;
 }catch(ue){console.warn('UnifiedModel FBX file',ue)}
+if(Bn){msg.textContent='Đang gắn texture...';await texFBX(ms,Bn);dirty=true}
 commitM(file.name||'FBX');buildUI();msg.textContent='';$('#bload').title='Đổi file';
 }catch(e){failLoad(e)}}
 /* ---------- Unity package (.unitypackage → FBX) ---------- */
@@ -1652,7 +1662,7 @@ async function pipe(src,onTar){const gz=new fflate.Gunzip((c)=>onTar(c));
 if(src.f.internalStream)await new Promise((ok,no)=>src.f.internalStream('uint8array').on('data',c=>gz.push(c)).on('error',no).on('end',ok).resume());
 else{const r=src.f.stream().getReader();for(;;){const {done,value}=await r.read();if(done)break;gz.push(value)}}
 gz.push(new Uint8Array(0),true)}
-const choose=(o,t)=>new Promise(ok=>{const c=document.createElement('div');c.style.cssText='position:fixed;inset:0;z-index:10;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px';document.body.classList.add('choosing');
+const choose=(o,t)=>new Promise(ok=>{const c=document.createElement('div');c.style.cssText='position:fixed;inset:0;z-index:40;overflow:auto;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px';document.body.classList.add('choosing');
 const k=document.createElement('div');k.className='card';k.innerHTML='<b>'+(t||'Chọn model trong gói:')+'</b><br>';o.forEach(([n,v])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{c.remove();document.body.classList.remove('choosing');ok(v)};k.append(b)});c.append(k);document.body.append(c)});
 async function loadUnity(src){try{
 msg.textContent='Đang quét gói Unity (có thể mất vài chục giây)...';const N={},S={};
@@ -1857,4 +1867,6 @@ window.perfReport=function(name,TM){
 #tabs button{min-height:36px;padding:4px 14px;background:none;border-color:transparent}#tabs button.on{background:var(--ac)}
 .r{min-height:40px}
 </style>
+<style id="load-top">/* thông báo nạp/lỗi phải nằm trên màn Hub */
+#msg,#ldr{z-index:30!important}</style>
 </body></html>

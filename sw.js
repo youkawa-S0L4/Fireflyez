@@ -1,5 +1,5 @@
 /* Service worker – Tsukuyomi-den. Đổi V khi muốn ép xóa cache cũ. */
-const V = 'vnc-v17';
+const V = 'vnc-v20';
 const SHELL = ['./', './index.html', './3dmigoto.js', './xxmi-android.js', './bc7.js', './gimi.js', './skin.js', './migoto-runtime.js', './core/unified-model.js', './core/kk-bones.js', './core/kk-card.js', './core/kk-mesh.js', './core/hub-ui.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './loading.webp', './mods/mod-core.js', './mods/mod-store.js', './mods/mod-ui.js', './mobile.js', './extras.js', './session.js', './policy.html'];
 
 /* Mọi script CDN trong index.html (wiring.test kiểm tra). */

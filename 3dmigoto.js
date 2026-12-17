@@ -116,8 +116,8 @@
 #migoto .runtime-card button{min-height:42px}
 #migoto #mg-x{position:fixed;top:max(8px,env(safe-area-inset-top));right:8px;z-index:101;width:44px;height:44px;padding:0;font-size:22px;line-height:1;background:#6651b8;border-color:#8b78df}
 #migoto .mh{padding-right:60px;min-height:52px}
-#migoto #mg-ui{position:absolute;top:10px;left:10px;z-index:3;width:max-content;max-width:calc(100% - 20px);box-sizing:border-box;background:#0b0f18e6;border:2px solid #fff;color:#fff;user-select:none;-webkit-user-select:none}
-#migoto #mg-ui .r1{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;border-bottom:2px solid #fff}
+#migoto #mg-ui{position:absolute;top:10px;left:10px;z-index:3;width:max-content;max-width:calc(100% - 20px);box-sizing:border-box;background:#15293ff2;border:2px solid #caecff;color:#caecff;user-select:none;-webkit-user-select:none}
+#migoto #mg-ui .r1{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;border-bottom:2px solid #caecff}
 #migoto #mg-ui .r1 img{height:22px;width:auto;max-width:62%;object-fit:contain}
 #migoto #mg-ui .gd{display:flex;flex-direction:column;gap:6px;padding:8px}
 #migoto #mg-ui .gr{display:flex;gap:6px}
@@ -131,7 +131,7 @@
 #migoto #mg-ui .pb .dots i{width:5px;height:5px;border-radius:50%;background:#fff5}
 #migoto #mg-ui .pb .dots i.on{background:#fff}
 #migoto #mg-ui .pb:focus-visible,#migoto #mg-ui .sb:focus-visible{outline:2px solid #8b78df;outline-offset:2px}
-#migoto #mg-ui .r3{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 8px;border-top:2px solid #fff}
+#migoto #mg-ui .r3{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 8px;border-top:2px solid #caecff}
 #migoto #mg-ui .fl{display:flex;gap:4px}
 #migoto #mg-ui .sb{width:32px;height:28px;padding:2px;border:1px solid #fff8;border-radius:5px;background:#1e293b;color:#fff;font:700 12px system-ui;cursor:pointer}
 #migoto #mg-ui .sb img{width:100%;height:100%;object-fit:contain;pointer-events:none}
@@ -696,8 +696,8 @@
     updateCounts();
     log('Đã nạp ' + out.length + ' file vào ' + (target === 'mod' ? 'Mod' : 'Gốc'));
     await analyzePackage([...filesMod, ...filesBase]);
-    await saveStore();
     await build({ keepLog: true });
+    await saveStore();
   }
 
   function mergeFiles(list, add) {
