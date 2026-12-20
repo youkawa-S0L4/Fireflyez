@@ -15,6 +15,15 @@
   ];
 
   function findIEND(u8) {
+    // Đi theo từng chunk PNG (tránh nhầm chữ "IEND" nằm trong dữ liệu ảnh)
+    if (u8.length > 20 && u8[0] === 0x89) {
+      let q = 8;
+      while (q + 12 <= u8.length) {
+        const len = ((u8[q] << 24) | (u8[q + 1] << 16) | (u8[q + 2] << 8) | u8[q + 3]) >>> 0;
+        if (u8[q + 4] === 0x49 && u8[q + 5] === 0x45 && u8[q + 6] === 0x4e && u8[q + 7] === 0x44) return q + 12 + len;
+        q += 12 + len;
+      }
+    }
     // Look for IEND chunk type bytes
     for (let i = 8; i < u8.length - 12; i++) {
       if (u8[i] === 0x49 && u8[i + 1] === 0x45 && u8[i + 2] === 0x4e && u8[i + 3] === 0x44) {
@@ -108,7 +117,8 @@
     else if (/Sun/i.test(header)) product = 'Koikatsu Sunshine';
     else if (/Hone/i.test(header)) product = 'Honeycome';
 
-    const name = guessName(u8, p) || null;
+    const kind = /Clothes|Coordinate/i.test(header) ? 'clothes' : 'chara';
+    const name = kind === 'clothes' ? (readLenStr(u8, p, 64).s || null) : (guessName(u8, p) || null);
 
     return {
       isCard: true,
@@ -117,6 +127,7 @@
       header,
       version,
       name,
+      kind,
       pngBytes,
       faceBytes: face.data,
       marker: header,

@@ -18,12 +18,38 @@
   ];
 
   /** Heuristic: lấy mảng float 0..1 dài ~44 (body) hoặc ~52 (face) từ binary card. */
+  /** Card Koikatsu lưu mảng float theo msgpack: 0xdc + độ dài(2 byte) + N × (0xca + float32 big-endian). */
+  function msgpackFloatArrays(u8, start, stop) {
+    const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), out = [];
+    for (let i = start; i + 3 < stop; i++) {
+      if (u8[i] !== 0xdc) continue;
+      const n = (u8[i + 1] << 8) | u8[i + 2];
+      if (n < 30 || n > 80 || i + 3 + n * 5 > u8.length) continue;
+      const arr = new Array(n); let ok = true, sum = 0;
+      for (let k = 0; k < n; k++) {
+        const q = i + 3 + k * 5;
+        if (u8[q] !== 0xca) { ok = false; break; }
+        const v = dv.getFloat32(q + 1, false);
+        if (!Number.isFinite(v) || v < -1.5 || v > 2) { ok = false; break; }
+        arr[k] = Math.max(0, Math.min(1, v)); sum += v;
+      }
+      if (ok) { out.push({ i, n, arr }); i += 3 + n * 5 - 1; }
+    }
+    return out;
+  }
+
   function extractShapeArrays(u8, start) {
+    const mp = msgpackFloatArrays(u8, start, Math.min(u8.length, start + 1500000));
+    const face = mp.find(x => x.n === 52), body = mp.find(x => x.n === 44);
+    if (face || body) return { body: body ? body.arr : null, face: face ? face.arr : null };
     const bodyCands = [], faceCands = [];
     const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
-    for (let i = start; i + 4 * 40 < u8.length; i++) {
-      // try align to 4
-      if (i % 1 !== 0) continue;
+    // Dữ liệu nhân vật nằm ở đầu phần đuôi card; phần sau có thể là hàng chục MB plugin → chỉ quét 1,5 MB đầu
+    const stop = Math.min(u8.length, start + 1500000);
+    for (let i = start; i + 4 * 40 < stop; i++) {
+      // loại nhanh: giá trị đầu tiên phải nằm trong 0..1
+      const f0 = dv.getFloat32(i, true);
+      if (!(f0 >= -0.05 && f0 <= 1.05)) continue;
       for (const len of [44, 52, 40, 33]) {
         if (i + len * 4 > u8.length) continue;
         let ok = 0, sum = 0;
