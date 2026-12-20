@@ -225,3 +225,24 @@ Menu trong ứng dụng điều khiển biến lựa chọn của mod để dự
 - Map xương Koikatsu → xương chuẩn MMD để dùng chung VMD.
 - Merge clothes giữa PMX ↔ 3DMigoto ↔ Koikatsu trên cùng skeleton.
 - Card PNG Koikatsu: đọc metadata + preview (mesh vẫn cần FBX kèm theo).
+
+
+## v29 – KKBP Import Pipeline
+- Thêm `core/kkbp-pipeline.js`: nhận diện FBX từ Koikatsu/KKBP qua tên bone/mesh/material, thống kê mesh, skinned mesh, bones, morphs và textures.
+- Chuẩn hóa vật liệu FBX (two-sided, sRGB, alpha hair/eyelash), bảo đảm mesh không bị frustum culling sai.
+- Tự map xương Koikatsu sang tên MMD khi phát hiện skeleton KKBP, kể cả file có tên không chứa “KKBP”.
+- Mở rộng dò texture theo tên material khi import FBX trong ZIP.
+- Giữ nguyên luồng card PNG: card chỉ là metadata/preview, cần FBX export để có mesh thật.
+
+## Nhập model 3D trên Android (v31)
+
+Dùng nút **＋ 3D** để nhập model độc lập vào scene: `.fbx`, `.glb`, `.gltf` hoặc `.obj`. Với OBJ, có thể chọn kèm `.mtl` và các texture cùng thư mục trong một lần chọn nhiều file. Với glTF dạng `.gltf`, chọn kèm các file `.bin`/texture tham chiếu; `.glb` tự chứa tài nguyên sẽ thuận tiện hơn trên điện thoại. Tài nguyên được đọc cục bộ trong trình duyệt.
+
+Sau khi nạp, viewer tự căn camera và hiển thị thống kê mesh, skinned mesh, bone, morph, material, texture và số tam giác. Animation clip đi kèm FBX/glTF được tự phát. Đây là importer định dạng 3D phổ thông; card Koikatsu PNG chỉ là dữ liệu card/preview, không chứa mesh 3D hoàn chỉnh.
+
+### Ghép ảnh card với model 3D (v32)
+
+- Mở nút **▣ Card** trên thanh công cụ.
+- Chọn PNG/JPG làm ảnh tham chiếu, chọn model FBX/GLB/glTF/OBJ cùng các file phụ trợ (MTL/texture/bin), đặt tên rồi lưu cặp.
+- Các cặp được lưu cục bộ trong IndexedDB của trình duyệt trên thiết bị. Chọn **Mở model** để nạp model vào viewer; **Xóa** để bỏ cặp đã lưu.
+- Ảnh card chỉ là ảnh tham chiếu/preview. Chức năng này không giải mã ảnh thành mesh và không trích xuất tài nguyên từ game. Muốn hiển thị model 3D phải cung cấp file model đã xuất riêng.

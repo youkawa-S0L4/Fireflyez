@@ -50,3 +50,4 @@
 - `core/hub-ui.js` — Hub mobile Linux (ô Mở model / Unified / Koikatsu / 3DM).
 
 - `core/kk-mesh.js` — dựng mesh proxy từ card Koikatsu (không asset game).
+- `core/kkbp-pipeline.js` — nhận diện FBX KKBP, chuẩn hóa mesh/material, thống kê skeleton/morph và hỗ trợ dò texture theo tên.
