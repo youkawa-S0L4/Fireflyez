@@ -1,0 +1,12 @@
+const fs=require('fs'), assert=require('assert');
+const js=fs.readFileSync('core/card-model-pairing.js','utf8');
+const html=fs.readFileSync('index.html','utf8');
+const sw=fs.readFileSync('sw.js','utf8');
+assert(js.includes('indexedDB.open(dbName, 1)'));
+assert(js.includes('cardBlob:cardFile'));
+assert(js.includes('modelFiles:modelFiles.map'));
+assert(js.includes('TsukuyomiMobileImporter.load(files)'));
+assert(js.includes('Ảnh card không được chuyển thành mesh'));
+assert(html.includes('core/card-model-pairing.js'));
+assert(sw.includes('vnc-v32') && sw.includes('./core/card-model-pairing.js'));
+console.log('card-model-pairing: 7 checks passed');

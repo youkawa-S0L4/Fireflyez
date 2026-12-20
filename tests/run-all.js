@@ -27,7 +27,8 @@ const suites = [
   'nested-menu.test.js',
   'unified-model.test.cjs',
   'kk-bones.test.cjs',
-  'kk-card.test.cjs'
+  'kk-card.test.cjs',
+  'kkbp-pipeline.test.cjs'
 ];
 const needsZip = new Set(['mod-store.test.js', 'mod-ui.smoke.js', 'xxmi-android.test.js']);
 const zip = findJSZip();
