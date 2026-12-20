@@ -1,5 +1,5 @@
 /* Service worker – Tsukuyomi-den. Đổi V khi muốn ép xóa cache cũ. */
-const V = 'vnc-v20';
+const V = 'vnc-v28';
 const SHELL = ['./', './index.html', './3dmigoto.js', './xxmi-android.js', './bc7.js', './gimi.js', './skin.js', './migoto-runtime.js', './core/unified-model.js', './core/kk-bones.js', './core/kk-card.js', './core/kk-mesh.js', './core/hub-ui.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './loading.webp', './mods/mod-core.js', './mods/mod-store.js', './mods/mod-ui.js', './mobile.js', './extras.js', './session.js', './policy.html'];
 
 /* Mọi script CDN trong index.html (wiring.test kiểm tra). */
@@ -81,11 +81,13 @@ async function cacheFirst(r) {
   return n;
 }
 
+/* có mạng: luôn lấy bản mới; mất mạng hoặc quá 4 giây: dùng bản đã lưu */
 async function swr(r) {
   const c = await caches.open(V);
   const m = await c.match(r);
-  const p = fetch(r).then(n => { if (n && n.ok) c.put(r, n.clone()); return n; }).catch(() => m || Response.error());
-  return m || p;
+  const p = fetch(r.url, { cache: 'no-cache' }).then(n => { if (n && n.ok) c.put(r, n.clone()); return n; });
+  if (!m) return p;
+  return Promise.race([p.then(n => (n.ok ? n : m)), new Promise(res => setTimeout(() => res(m), 1500))]).catch(() => m);
 }
 
 self.addEventListener('fetch', e => {

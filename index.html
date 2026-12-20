@@ -433,10 +433,10 @@ const sdefSrc=v=>SDEF_HEAD+v.replace('#include <skinnormal_vertex>',SDEF_N).repl
 $('#bsdef').onclick=e=>{SDEFON=!SDEFON;e.currentTarget.classList.toggle('on',SDEFON);for(const m of MS)if(m.P&&m.P.sd){(m.mats||[]).forEach(x=>x.needsUpdate=true);((m.mesh&&m.mesh.userData&&m.mesh.userData.om)||[]).forEach(x=>x.needsUpdate=true)}};
 /* ---------- three.js scene ---------- */
 const _mob=/Android|iPhone|iPad|Mobi/i.test(navigator.userAgent)||(navigator.deviceMemory&&navigator.deviceMemory<=4);
-const R=new THREE.WebGLRenderer({canvas:$('#cv'),antialias:!_mob,alpha:true,preserveDrawingBuffer:false,powerPreference:_mob?'low-power':'default'});
+const R=new THREE.WebGLRenderer({canvas:$('#cv'),antialias:!_mob,alpha:true,preserveDrawingBuffer:false,powerPreference:'high-performance'});
 R.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();msg.textContent='Trình duyệt vừa mất đồ hoạ (WebGL), đang thử khôi phục...'},false);
 R.domElement.addEventListener('webglcontextrestored',()=>{try{for(const m of MS)(m.mats||[]).forEach(x=>{x.needsUpdate=true});if(mats)mats.forEach(x=>x.needsUpdate=true);dirty=true;msg.textContent='Đã khôi phục đồ hoạ.';setTimeout(()=>{if(msg.textContent.startsWith('Đã khôi phục'))msg.textContent=''},2500)}catch(err){msg.textContent='Đã khôi phục đồ hoạ. Nếu model trắng, hãy mở lại file.'}},false);
-R.outputEncoding=THREE.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.setPixelRatio(Math.min(devicePixelRatio,2));
+R.outputEncoding=THREE.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=_mob?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;R.setPixelRatio(Math.min(devicePixelRatio,2));
 const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,1,.1,2000);
 /* Bridge for 3DMigoto body apply */
 window.__vncScene=sc;
@@ -825,6 +825,10 @@ if(!pl.length){
   if(fbxs.length){const fk=fbxs.length==1?fbxs[0]:await choose(fbxs.map(k=>[k.split('/').pop(),k]));
     const blob=new Blob([await F[fk].async('arraybuffer')]);const fbxFile=new File([blob],fk.split('/').pop(),{type:'application/octet-stream'});
     return loadFBXFile(fbxFile,Bn)}
+  /* Không có PMX/FBX: thử tìm card Koikatsu (PNG) trong gói */
+  if(window.KKCard)for(const k of Object.keys(F).filter(k=>/\.png$/i.test(k)&&!F[k].dir)){try{const ab=await F[k].async('arraybuffer');if(KKCard.parseCard(ab).isCard)return loadKKCard(new File([ab.slice(0,8e6)],k.split('/').pop(),{type:'image/png'}))}catch(e){}}
+  const zm=Object.keys(F).filter(k=>/\.(zipmod|unity3d)$/i.test(k));
+  if(zm.length)throw Error('Gói này là mod Koikatsu ('+zm[0].split('/').pop()+'): chứa asset Unity dùng trong game, app chưa dựng được. Hãy export FBX từ game/Blender hoặc dùng card PNG.');
   throw Error('Không thấy file .pmx hoặc .fbx trong file nén')}
 if(hasPk&&!NOPK)PEND=pk;NOPK=false;
 const pf=pl.length==1?pl[0]:(PRE&&pl.includes(PRE)?PRE:await choose(pl.map(k=>[k.split('/').pop()+(k.includes('/')?'  ('+k.split('/').slice(-2,-1)+')':''),k])));PRE=null;CURSRC.key=pf;TM.pick=performance.now()-TM0|0;
@@ -1312,7 +1316,7 @@ mk(r,'Lưu dự án',saveProj);mk(r,'Mở dự án',()=>pf.click());r.append(pf)
 function dispUI(row){const r=row(),mk=(t,v,f)=>{const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=v;c.onchange=()=>{f(c.checked);dirty=true};l.append(c,' '+t);r.append(l)};
 r.append('Chẩn đoán lỗi da: ');
 mk('Hiện 2 mặt',mats.length&&mats[0].side==THREE.DoubleSide,v=>mats.forEach(m=>{m.side=v?THREE.DoubleSide:THREE.FrontSide;m.needsUpdate=true}));
-mk('Xương phụ (付与)',grOn,v=>grOn=v);mk('Báo lỗi tự động',autoScan,v=>{autoScan=v;dbg.style.display=v&&dbg.textContent?'block':'none'});
+mk('Xương phụ (付与)',grOn,v=>grOn=v);mk('Báo lỗi tự động',autoScan,v=>{autoScan=v;dbg.style.display=v&&dbg.textContent?'block':'none'});mk('Hiện FPS / thông số',false,v=>window.__fps&&window.__fps(v));
 mk('Physics',phOn,v=>{phOn=v;const b=$('#bph');if(b)b.classList.toggle('on',v);if(!v&&P&&P.ph)for(const q of P.ph)bones[q.i].quaternion.copy(q.q0);if(!v)rbRestore()});mk('Rigid body (Ammo)',RBON,v=>rbSet(v));r.append((P&&P.rb&&P.rb.length?'('+P.rb.length+' thân, '+P.jt.length+' khớp) ':'(model không có rigid body) '));const sb=document.createElement('button');sb.textContent='Quét chỗ kéo giãn';sb.onclick=stretchScan;r.append(sb);const fb=document.createElement('button');fb.textContent='Tự sửa kéo giãn';fb.className='pri';fb.onclick=autoFix;const ub=document.createElement('button');ub.textContent='Hoàn tác sửa';ub.onclick=undoFix;r.append(fb,ub)}
 const dbg=document.createElement('div');dbg.style.cssText='position:fixed;left:4px;top:calc(env(safe-area-inset-top,0px) + 52px);z-index:5;pointer-events:none;font:11px/1.35 monospace;white-space:pre;color:#fff;background:#000b;padding:3px 6px;border-radius:6px;display:none;max-width:96vw;overflow:hidden';document.body.append(dbg);
 function stretchScan(auto){if(!P||P.fx||!P.bn||!mesh||!mesh.skeleton||!geo){if(!auto&&P&&P.fx)hint('Chức năng này chỉ dùng cho model PMX');else if(!auto)hint('Hãy mở model PMX trước');return}
@@ -1590,22 +1594,22 @@ if(window.VncHub&&VncHub.syncModelFlag)VncHub.syncModelFlag();
 /* ---------- Koikatsu character card (PNG + binary tail) ---------- */
 async function loadKKCard(file){try{
 msg.textContent='Đang đọc card Koikatsu...';
-const buf=await file.arrayBuffer();
+const buf0=await file.arrayBuffer();const buf=buf0.byteLength>8e6?buf0.slice(0,8e6):buf0;/* card nặng hàng chục MB: chỉ cần phần đầu */
 if(!window.KKCard){hint('Thiếu bộ đọc card');LD=0;return}
 const card=KKCard.parseCard(buf);
 if(!card.isCard){hint('Không phải card Koikatsu/Illusion: '+(card.error||'')+'. Dùng FBX/PMX/ZIP để mở model.');LD=0;if(prevA){putM(prevA);prevA=null}else prevA=null;msg.textContent='';return}
 const url=KKCard.previewURL(card);
 const box=document.createElement('div');box.style.cssText='position:fixed;inset:0;z-index:20;background:#000c;display:flex;align-items:center;justify-content:center;padding:16px';
 const cardEl=document.createElement('div');cardEl.className='card';cardEl.style.cssText='max-width:420px;text-align:center';
-cardEl.innerHTML='<b>Card '+esc(card.product)+'</b><br><span style="opacity:.8;font-size:13px">'+(card.name?esc(card.name):'Không đọc được tên')+' · v'+(card.version||'?')+'</span><br>';
+cardEl.innerHTML='<b>Card '+(card.kind==='clothes'?'trang phục ':'')+esc(card.product)+'</b><br><span style="opacity:.8;font-size:13px">'+(card.name?esc(card.name):'Không đọc được tên')+' · v'+(card.version||'?')+'</span><br>';
 if(url){const img=document.createElement('img');img.src=url;img.style.cssText='max-width:100%;border-radius:12px;margin:10px 0';cardEl.append(img)}
-const note=document.createElement('p');note.style.cssText='font-size:13px;opacity:.85;text-align:left';note.textContent='Card chỉ chứa tham số nhân vật. Mesh 3D cần file FBX/PMX export từ KKBP, SB3U hoặc tool khác. Chọn FBX tương ứng để xem model.';cardEl.append(note);
+const clo=card.kind==='clothes';const note=document.createElement('p');note.style.cssText='font-size:13px;opacity:.85;text-align:left';note.textContent=clo?'Đây là card TRANG PHỤC (outfit), không có thân hình hay mặt nhân vật nên không dựng được model. Cần card NHÂN VẬT (KoiKatuChara) hoặc FBX/PMX. Mod trang phục chỉ dùng được trong game Koikatsu.':'Card chỉ chứa tham số nhân vật. Mesh 3D cần file FBX/PMX export từ KKBP, SB3U hoặc tool khác. Chọn FBX tương ứng để xem model.';cardEl.append(note);
 const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px';
 const b0=document.createElement('button');b0.className='pri';b0.textContent='Dựng mesh từ card';b0.title='Nhân vật xấp xỉ: skeleton MMD + tỷ lệ body + ảnh mặt card (không cần FBX)';
 b0.onclick=async()=>{box.remove();try{await buildKKFromCard(card,buf,file.name)}catch(e){failLoad(e)}};
 const b1=document.createElement('button');b1.textContent='Chọn FBX kèm theo';b1.onclick=()=>{box.remove();const inp=document.createElement('input');inp.type='file';inp.accept='.fbx,.zip,.7z,.rar';inp.onchange=()=>{if(inp.files[0]){window.__vncPendingKKCard=card;load(inp.files[0])}};inp.click()};
 const b2=document.createElement('button');b2.textContent='Đóng';b2.onclick=()=>{box.remove();LD=0;prevA=null;msg.textContent='Card: '+(card.name||file.name);};
-row.append(b0,b1,b2);cardEl.append(row);box.append(cardEl);document.body.append(box);
+if(clo)row.append(b2);else row.append(b0,b1,b2);cardEl.append(row);box.append(cardEl);document.body.append(box);
 window.__vncLastKKCard=card;
 /* Auto-build nếu user đã bật */;
 if(window.__vncAutoKKMesh){box.remove();try{await buildKKFromCard(card,buf,file.name)}catch(e){failLoad(e)}}
@@ -1616,7 +1620,12 @@ function esc(t){return String(t||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 /* Gắn texture cho FBX rip từ game: Materials/<tên material>.json -> _MainTex -> <tên>.png trong ZIP */
 async function texFBX(ms,Bn){const max=/Android|iPhone|iPad/i.test(navigator.userAgent)?2048:4096,C={};let n=0;
 const tex=name=>C[name]||(C[name]=(async f=>{if(!f)return null;const b=await createImageBitmap(new Blob([await f.async('arraybuffer')],{type:'image/png'})),k=Math.min(1,max/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);b.close();const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t})(Bn[name.toLowerCase()+'.png']));
-for(const me of ms)for(const m of [].concat(me.material)){const j=Bn[String(m.name).toLowerCase()+'.json'];if(!j)continue;
+/* KKBP/Blender không có Materials/*.json: ghép texture theo tên material (vd. cf_m_body -> *cf_m_body*maintex.png) */
+const pngs=Object.keys(Bn).filter(k=>/\.(png|jpg|jpeg)$/i.test(k)&&!/normal|nrm|_n\.|mask|spec|detail|line|shadow|emis|height|bump/i.test(k));
+const guess=nm=>{nm=String(nm).toLowerCase().replace(/ ?\(instance\)| ?\.\d+$/g,'');if(nm.length<2)return null;const c=pngs.filter(k=>k.split('/').pop().toLowerCase().includes(nm));return c.sort((x,y)=>(/main|diffuse|albedo|base/i.test(y)?1:0)-(/main|diffuse|albedo|base/i.test(x)?1:0)||x.length-y.length)[0]||null};
+for(const me of ms)for(const m of [].concat(me.material)){const j=Bn[String(m.name).toLowerCase()+'.json'];
+if(!j){if(m.map)continue;const g=guess(m.name);if(g){try{const t=await tex(g.split('/').pop().replace(/\.[^.]+$/,''));if(t){m.map=t;m.color.set(0xffffff);m.needsUpdate=true;n++}}catch(err){}}continue}
+
 try{const e=JSON.parse(await j.async('string')).m_SavedProperties.m_TexEnvs,x=e&&e._MainTex,t=x&&x.Name&&await tex(x.Name);
 if(t){m.map=t;m.color.set(0xffffff);if(m.emissive)m.emissive.set(0);m.alphaTest=0;if(/trans|specular/i.test(m.name)){m.transparent=true;m.depthWrite=false}n++}else if(/eyeshadow|facemask|emptydefault/i.test(m.name))m.visible=false;
 m.needsUpdate=true}catch(err){console.warn('texture',m.name,err)}}
@@ -1869,4 +1878,15 @@ window.perfReport=function(name,TM){
 </style>
 <style id="load-top">/* thông báo nạp/lỗi phải nằm trên màn Hub */
 #msg,#ldr{z-index:30!important}</style>
+<style id="smooth">/* cảm ứng: bỏ hiệu ứng kính mờ (phải làm mờ lại cảnh 3D mỗi khung hình) */
+@media (pointer:coarse){*,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#top,#ui,#menu,#msg,#ldr{background:var(--pnx,var(--pn))!important}}
+</style>
+<script>
+/* Bảng đo hiệu năng: FPS, số lần vẽ, số tam giác, texture, độ phân giải */
+(function(){let el,on=0,n=0,t0=performance.now();
+window.__fps=v=>{on=v;if(!el){el=document.createElement('div');el.style.cssText='position:fixed;left:6px;top:calc(env(safe-area-inset-top,0px) + 76px);z-index:25;font:11px/1.4 monospace;color:#9f9;background:#000b;padding:4px 8px;border-radius:6px;pointer-events:none;white-space:pre';document.body.appendChild(el)}el.style.display=v?'block':'none'};
+(function k(){requestAnimationFrame(k);if(!on)return;n++;const t=performance.now();if(t-t0<500)return;const f=n*1000/(t-t0);n=0;t0=t;
+try{const i=R.info;el.textContent=Math.round(f)+' fps · '+(1000/f).toFixed(0)+' ms\nvẽ '+i.render.calls+' lần · '+(i.render.triangles/1000|0)+'k tam giác\ntexture '+i.memory.textures+' · PR '+R.getPixelRatio().toFixed(2)}catch(e){el.textContent=Math.round(f)+' fps'}})()})();
+</script>
 </body></html>
